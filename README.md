@@ -38,10 +38,29 @@ pip install gunicorn && gunicorn -w 2 -b 127.0.0.1:8000 wsgi:app
 |---|---|---|
 | `TRUST_PROXY` | يخلّي التطبيق يثق في `X-Forwarded-For` / `X-Forwarded-Proto` / `X-Forwarded-Host` ويستخدمها في تحديد العميل وفي بناء الروابط | **سايبه مقفول (0) لو التطبيق مكشوف على النت مباشرة.** تشغيله قدام بورت مفتوح معناه إن أي حد يبعت الهيدر ويختار العنوان اللي بيتحسب عليه حد المعدل وسجل النشاط |
 | `PROXY_HOPS` | عدد الوكلاء بتوعك اللي في الأمام (1 لـ nginx واحد أو Render/Railway، 2 لو سلسلة) | متحطّهوش أكبر من العدد الحقيقي: القيمة الزايدة بتخلّي التطبيق يثق في هوب جاي من العميل |
-| `BASE_URL` | الأصل العام بـ https، بيتستخدم في أي رابط مطلق (`https://training.example.com` بدون `/` في الآخر) | متسيبوش على دومين تجريبي وقت النشر |
+| `BASE_URL` | **محجوز — مش مستخدم في الكود حاليًا.** متغيّر مقروء في `config.py` ومفيش حاجة بتقراه بعد كده | متبنيش عليه أي توقّع لحد ما يتوصّل بمكان بيستخدمه |
 
-**القاعدة:** الثقة في الهيدرز مسموحة بس لو الوكيل بتاعك **بيكتب فوق** الهيدرز الجاية من العميل
-(nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` و`X-Forwarded-Proto $scheme;`).
+**ملاحظة على الروابط المطلقة:** دلوقتي التطبيق بيبني أي رابط مطلق من الطلب نفسه (scheme + host)،
+مش من `BASE_URL` — وده بالظبط سبب إن حدود الوكيل و`X-Forwarded-Host` مهمين. `PREFERRED_URL_SCHEME=https`
+بيخلّي الـ scheme المفروض https في production، لكن الـ host بييجي من الطلب.
+
+**القاعدة:** الثقة في الهيدرز مسموحة بس لو الوكيل بتاعك **بيكتب فوق كل هيدر** التطبيق بيقراه
+(`X-Forwarded-For` و`X-Forwarded-Proto` و`X-Forwarded-Host`). أي هيدر منهم بيمرّ من العميل زي ما هو
+بيبقى تحت سيطرة العميل — وده خصوصًا خطير في `X-Forwarded-Host` لأنه بيدخل في أي رابط مطلق التطبيق بيبنيه.
+
+مثال nginx بيستبدل القيم بدل ما يزوّد عليها:
+
+```nginx
+proxy_set_header X-Forwarded-For   $remote_addr;   # يستبدل، ما يزوّدش على هيدر العميل
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-Host  $host;
+proxy_set_header Host              $host;
+```
+
+لو اخترت `$proxy_add_x_forwarded_for` بدل `$remote_addr` (بيضيف عنوان الوكيل في آخر السلسلة)، يبقى الأمان
+معتمد على إن `PROXY_HOPS` مضبوط بالظبط: التطبيق بياخد الهوب الأيمن اللي مش موثوق، وأي زيادة في الرقم
+بتخلّي قيمة جاية من العميل تتحسب. الطريقة الآمنة إنك تستبدل.
+
 لو الوكيل بيمرّر هيدر العميل زي ما هو، سيب `TRUST_PROXY=0`.
 
 **التحقق بعد النشر — خطوتين تتشغّلوا من أي تيرمنال:**
@@ -53,19 +72,26 @@ pip install gunicorn && gunicorn -w 2 -b 127.0.0.1:8000 wsgi:app
    curl -sI http://training.example.com/ | grep -i strict-transport-security
    # لازم ما يطبعش حاجة (أو يرجع redirect لـ https)
    ```
-2. **حد المعدل بيتحسب على العميل الحقيقي مش على الوكيل:**
-   - افتح الموقع من جهازين مختلفين (شبكة مختلفة)، واعمل دخول غلط مرة من كل جهاز، وبعدين:
-     ```bash
-     sqlite3 /var/lib/training-centre/app.db "select ip_hash, ts from audit_log order by id desc limit 5;"
-     ```
-     لازم تشوف **هاشين مختلفين** لجهازين مختلفين. لو كل الصفوف نفس الهاش، يبقى `TRUST_PROXY` مقفول
-     أو `PROXY_HOPS` غلط، والعدّاد كله بيتحسب على عنوان الوكيل.
-   - تأكيد إن الهيدر المزوّر مش بيأثر: من جهاز واحد نفّذ
-     ```bash
-     curl -s -o /dev/null -H "X-Forwarded-For: 203.0.113.9" https://training.example.com/admin/login
-     sqlite3 /var/lib/training-centre/app.db "select count(distinct ip_hash) from audit_log;"
-     ```
-     عدد الهاشات ما يزيدش بسبب الهيدر ده. لو زاد، الثقة في الهيدرز مفتوحة على العميل.
+2. **حد المعدل بيتحسب على العميل الحقيقي مش على الوكيل** — ده اختبار على نسخة تجريبية مسموح تختبرها،
+   مش أمر واحد. المحاولات الفاشلة هي اللي بتتسجل في `audit_log`، فمجرد فتح صفحة الدخول مش بيثبت حاجة:
+
+   1. من **جهازين مختلفين** (شبكتين مختلفتين) اعمل **دخول بكلمة مرور غلط** مرة من كل جهاز.
+   2. ```bash
+      sqlite3 /var/lib/training-centre/app.db \
+        "select actor, action, ip_hash, ts from audit_log where action='login_failed' order by id desc limit 4;"
+      ```
+      لازم تلاقي **هاشين مختلفين** للجهازين. لو كل الصفوف نفس الهاش، يبقى `TRUST_PROXY` مقفول
+      أو `PROXY_HOPS` غلط، والعدّاد كله بيتحسب على عنوان الوكيل.
+   3. **الهيدر المزوّر:** كرّر المحاولتين مع هيدر مزوّر، وبعدين اعدّ الهاشات:
+      ```bash
+      curl -s -o /dev/null -X POST https://training.example.com/admin/login \
+        -H "X-Forwarded-For: 203.0.113.9" -d "username=admin&password=wrong"
+      sqlite3 /var/lib/training-centre/app.db \
+        "select count(distinct ip_hash) from audit_log where action='login_failed';"
+      ```
+      العدد ما يزيدش بسبب الهيدر. لو زاد، الثقة مفتوحة على العميل.
+   4. لو النشر بيسمح بالوصول المباشر والوصول من ورا الوكيل، جرّب مرة من كل طريق: الصفّين المفروض
+      يتحسبوا على نفس العميل الحقيقي، لا على عنوان الوكيل.
 
 ### الجلسات (الأرقام بالظبط زي ما هي في الكود)
 

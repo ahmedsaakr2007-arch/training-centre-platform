@@ -201,7 +201,6 @@ def test_absolute_urls_use_the_configured_scheme(tmp_path):
             "SECRET_KEY": "test-secret-key-for-pytest-only",
             "DATABASE": str(tmp_path / "b.db"),
             "UPLOAD_DIR": str(tmp_path / "uploads"),
-            "BASE_URL": "https://training.example.com",
             "PREFERRED_URL_SCHEME": "https",
             "SESSION_COOKIE_SECURE": False,
         }
