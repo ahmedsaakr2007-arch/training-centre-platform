@@ -15,6 +15,7 @@ from argon2 import PasswordHasher
 
 from . import db
 from .config import load_config
+from .services import reference_code
 
 PASSWORDER = PasswordHasher()
 
@@ -377,7 +378,7 @@ def seed(reset: bool = True, config: dict | None = None) -> dict:
                 "SELECT id FROM groups WHERE course_id = ? ORDER BY id", (course_id,)
             ).fetchall()
             group_id = group_row[group_idx]["id"] if group_idx is not None and group_idx < len(group_row) else None
-            reference = f"MR-{100000 + idx * 7919:06d}"[:9]
+            reference = reference_code()  # unguessable, like a real request
             cur = conn.execute(
                 """INSERT INTO requests
                    (course_id, group_id, full_name, phone, email, level_choice,

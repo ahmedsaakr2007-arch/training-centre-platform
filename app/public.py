@@ -36,6 +36,13 @@ from .validators import (
 bp = Blueprint("public", __name__)
 
 
+@bp.route("/credits")
+def credits():
+    from .credits import FONTS, ICONS, PHOTOS
+
+    return render_template("credits.html", photos=PHOTOS, fonts=FONTS, icons=ICONS)
+
+
 @bp.route("/healthz")
 def healthz():
     return "ok", 200

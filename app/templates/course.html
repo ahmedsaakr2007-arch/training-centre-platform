@@ -61,7 +61,7 @@
 
       <h2>المجموعات المتاحة</h2>
       <div class="table-wrap">
-        <table class="data-table">
+        <table class="data-table responsive-table">
           <caption class="visually-hidden">المجموعات ومواعيدها والمقاعد المتبقية</caption>
           <thead>
             <tr>
@@ -74,10 +74,10 @@
           <tbody>
             {% for group in capacity.groups %}
               <tr>
-                <th scope="row">{{ group.row.name }}</th>
-                <td>{{ group.row.schedule_text }}</td>
-                <td>{{ group.row.mode|mode_ar }}</td>
-                <td>{{ seat_meter(group) }}</td>
+                <th scope="row" data-label="المجموعة">{{ group.row.name }}</th>
+                <td data-label="المواعيد">{{ group.row.schedule_text }}</td>
+                <td data-label="الحضور">{{ group.row.mode|mode_ar }}</td>
+                <td data-label="المقاعد">{{ seat_meter(group) }}</td>
               </tr>
             {% endfor %}
           </tbody>

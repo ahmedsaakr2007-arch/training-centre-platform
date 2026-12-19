@@ -51,6 +51,14 @@ def load_config() -> dict:
         "STUDENT_SESSION_TIMEOUT": int(os.environ.get("STUDENT_SESSION_MINUTES", "45")) * 60,
         # Demo build: mask phone numbers in lists and exports.
         "MASK_PHONES": _bool("MASK_PHONES", True),
+        # Behind a reverse proxy: only then is X-Forwarded-* believed, and only
+        # for the configured number of trusted hops.
+        "TRUST_PROXY": _bool("TRUST_PROXY", False),
+        "PROXY_HOPS": int(os.environ.get("PROXY_HOPS", "1")),
+        # Absolute links (e.g. anything built with _external=True) come from here,
+        # never from the scheme the request happened to arrive with.
+        "BASE_URL": os.environ.get("BASE_URL", "").rstrip("/"),
+        "PREFERRED_URL_SCHEME": "https" if env == "production" else "http",
         # Uploads: hard request cap plus a per-file cap checked after parsing.
         "MAX_CONTENT_LENGTH": 6 * 1024 * 1024,
         "MAX_UPLOAD_BYTES": 5 * 1024 * 1024,

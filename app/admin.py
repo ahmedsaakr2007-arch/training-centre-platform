@@ -371,6 +371,18 @@ def course_edit(course_id: int):
     errors = []
     if request.method == "POST":
         values = _course_form_values(request.form, existing=course)
+        # Ownership and publishing belong to an admin. An instructor's form does
+        # not render these fields, and a hand-made POST that carries them is
+        # refused here rather than silently ignored.
+        if g.admin["role"] != "admin":
+            if "instructor_id" in request.form and _int(request.form.get("instructor_id")) != course["instructor_id"]:
+                abort(403)
+            if "is_published" in request.form and (
+                1 if request.form.get("is_published") == "on" else 0
+            ) != course["is_published"]:
+                abort(403)
+            values["instructor_id"] = course["instructor_id"]
+            values["is_published"] = course["is_published"]
         errors = _validate_course(values, course_id=course_id)
         if not errors:
             get_db().execute(

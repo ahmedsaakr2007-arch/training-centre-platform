@@ -129,6 +129,11 @@ def create_request(course, form_data, ip_hash: str) -> str:
         raise
 
 
+def release_seat(db, request_id: int) -> None:
+    """Remove the enrolment row that holds the seat. Caller owns the transaction."""
+    db.execute("DELETE FROM enrolments WHERE request_id = ?", (request_id,))
+
+
 def approve_request(request_row, group_id: int, admin_id: int, note: str) -> None:
     """Assign a group and create the enrolment atomically."""
     db = get_db()
@@ -136,6 +141,11 @@ def approve_request(request_row, group_id: int, admin_id: int, note: str) -> Non
     try:
         if request_row["status"] == "approved":
             raise EnrolError("الطلب معتمد بالفعل.")
+        existing = db.execute(
+            "SELECT id FROM enrolments WHERE request_id = ?", (request_row["id"],)
+        ).fetchone()
+        if existing is not None:
+            raise EnrolError("فيه تسجيل قائم للطلب. حدّث الحالة الأول.")
         if request_row["status"] == "rejected":
             raise EnrolError("الطلب مرفوض. غيّر حالته الأول لو محتاج تعتمده.")
 
@@ -170,15 +180,28 @@ def approve_request(request_row, group_id: int, admin_id: int, note: str) -> Non
 
 
 def set_status(request_row, status: str, admin_id: int, note: str) -> None:
+    """Change a request's status and release its seat in one transaction.
+
+    Leaving "approved" must drop the enrolment row: otherwise the same request
+    counts once as an enrolment and again as a pending request, and the next
+    approval fails on a unique constraint or over-counts occupancy.
+    """
     if status not in ("new", "contacted", "rejected"):
         raise EnrolError("حالة غير معروفة.")
     db = get_db()
-    db.execute(
-        """UPDATE requests
-           SET status = ?, reviewed_at = datetime('now'), reviewed_by = ?, admin_note = ?
-           WHERE id = ?""",
-        (status, admin_id, note or None, request_row["id"]),
-    )
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        release_seat(db, request_row["id"])
+        db.execute(
+            """UPDATE requests
+               SET status = ?, reviewed_at = datetime('now'), reviewed_by = ?, admin_note = ?
+               WHERE id = ?""",
+            (status, admin_id, note or None, request_row["id"]),
+        )
+        db.execute("COMMIT")
+    except Exception:
+        db.execute("ROLLBACK")
+        raise
 
 
 def validate_level(value: str) -> str:

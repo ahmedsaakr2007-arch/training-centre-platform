@@ -32,7 +32,7 @@ no third-party icon set.
 ## Data
 
 All names, phone numbers, emails, course names and the tenant name ("مركز تدريب") are invented for the
-review build. Phone numbers are sequential placeholders (01000000001…), emails use `example.com`, and lecture
+review build. Phone numbers use the unallocated 019 prefix with an all-zero block (01900000001…), emails use `example.com`, and lecture
 links use `meet.example.com`.
 
 ## Font licence — the answer in writing

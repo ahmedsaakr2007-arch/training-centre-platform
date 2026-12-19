@@ -1,0 +1,9 @@
+# Test-only dependencies. Install with: pip install -r requirements-dev.txt
+# Every version is pinned, transitive ones included, so their side runs the same
+# suite on the same interpreter versions we did.
+-r requirements.txt
+pytest==9.2.0
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0

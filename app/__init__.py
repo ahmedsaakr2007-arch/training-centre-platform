@@ -6,6 +6,7 @@ import pathlib
 from datetime import date, datetime
 
 from flask import Flask, g, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import db
 from .config import load_config
@@ -30,6 +31,10 @@ def create_app(overrides: dict | None = None) -> Flask:
     # Some hosts ship without these in their mime table; be explicit.
     mimetypes.add_type("image/webp", ".webp")
     mimetypes.add_type("font/ttf", ".ttf")
+
+    if app.config.get("TRUST_PROXY"):
+        hops = max(1, int(app.config.get("PROXY_HOPS", 1)))
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops)
 
     db.init_app(app)
     init_security(app)

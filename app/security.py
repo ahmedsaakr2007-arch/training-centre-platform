@@ -26,10 +26,13 @@ def hash_ip(ip: str) -> str:
 
 
 def client_ip() -> str:
-    # The app is meant to run behind one reverse proxy; trust one forwarded hop.
-    forwarded = request.headers.get("X-Forwarded-For", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    """The address rate limits and the audit log are keyed on.
+
+    Forwarding headers are believed only when a trusted proxy boundary is
+    configured (TRUST_PROXY), and then ProxyFix has already replaced
+    request.remote_addr with the rightmost untrusted hop. Without that boundary a
+    client can send any X-Forwarded-For it likes and nothing changes.
+    """
     return request.remote_addr or "0.0.0.0"
 
 
