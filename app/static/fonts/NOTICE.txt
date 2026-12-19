@@ -1,0 +1,23 @@
+IBM Plex Sans Arabic — Regular, Medium, SemiBold, Bold
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+
+Licensed under the SIL Open Font License, Version 1.1.
+The full licence text is in this directory as OFL.txt and is part of this repository.
+
+Source: https://github.com/IBM/plex (package: @ibm/plex-sans-arabic)
+Files (all in this directory):
+  IBMPlexSansArabic-Regular.ttf
+  IBMPlexSansArabic-Medium.ttf
+  IBMPlexSansArabic-SemiBold.ttf
+  IBMPlexSansArabic-Bold.ttf
+Served locally from app/static/fonts/. No modification other than being copied.
+
+OFL 1.1, condition 2:
+  "Original or Modified Versions of the Font Software may be bundled, redistributed
+   and/or sold with any software, provided that each copy contains the above copyright
+   notice and this license. These can be included either as stand-alone text files,
+   human-readable headers or in the appropriate machine-readable metadata fields..."
+
+OFL 1.1, condition 5:
+  "The Font Software, modified or unmodified, in part or in whole, must be distributed
+   entirely under this license, and must not be distributed under any other license."

@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% set nav_active = 'requests' %}
 
-{% block title %}الطلبات — أكاديمية مِعيار{% endblock %}
+{% block title %}الطلبات — مركز تدريب{% endblock %}
 {% block heading %}الطلبات{% endblock %}
 {% block subheading %}<p class="admin-sub">{{ requests|length }} طلب معروض. الفلاتر بتشتغل من الخادم.</p>{% endblock %}
 
@@ -55,7 +55,7 @@
       {% for row in requests %}
         <tr>
           <td data-label="كود الطلب"><code>{{ row.reference }}</code></td>
-          <th scope="row" data-label="الاسم">{{ row.full_name }}<span class="small muted block">{{ row.phone }}</span></th>
+          <th scope="row" data-label="الاسم">{{ row.full_name }}<span class="small muted block">{{ row.phone|mask_phone }}</span></th>
           <td data-label="الدورة">{{ row.course_title }}</td>
           <td data-label="المجموعة">{{ row.group_name or '—' }}</td>
           <td data-label="المستوى">{{ row.placement_level }}</td>

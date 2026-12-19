@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% set nav_active = 'courses' %}
 
-{% block title %}{{ 'دورة جديدة' if not course else 'تعديل دورة' }} — أكاديمية مِعيار{% endblock %}
+{% block title %}{{ 'دورة جديدة' if not course else 'تعديل دورة' }} — مركز تدريب{% endblock %}
 {% block heading %}{{ 'دورة جديدة' if not course else course.title }}{% endblock %}
 {% block subheading %}
   <p class="admin-sub">{{ 'إنشاء دورة' if not course else 'تعديل بيانات الدورة والوحدات' }}</p>

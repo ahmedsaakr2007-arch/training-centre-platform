@@ -27,6 +27,7 @@ from .validators import (
     placement_score,
     validate_email,
     validate_mode,
+    validate_lookup_phone,
     validate_name,
     validate_notes,
     validate_phone,
@@ -253,7 +254,7 @@ def student_lookup():
     status = 200
     if request.method == "POST":
         reference = clean_text(request.form.get("reference"), 20).upper()
-        phone, err = validate_phone(request.form.get("phone"))
+        phone, err = validate_lookup_phone(request.form.get("phone"))
         ip = client_ip()
         if not rate_limit(
             f"lookup:{ip}",

@@ -96,6 +96,21 @@ def _register_filters(app: Flask) -> None:
         except (TypeError, ValueError):
             return "0"
 
+    @app.template_filter("mask_phone")
+    def mask_phone(value):
+        """Mask a phone number and isolate it as LTR text.
+
+        The asterisks are bidi-neutral, so without the isolate characters an RTL
+        paragraph renders 019****0001 as 0001****019. U+2066/U+2069 keep the run
+        together in any direction.
+        """
+        if not value:
+            return ""
+        text = str(value)
+        if app.config.get("MASK_PHONES", True):
+            text = "*" * len(text) if len(text) <= 7 else f"{text[:3]}****{text[-4:]}"
+        return "\u2066" + text + "\u2069"
+
     @app.template_filter("date_ar")
     def date_ar(value):
         parsed = _parse_date(value)

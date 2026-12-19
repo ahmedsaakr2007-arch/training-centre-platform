@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% set nav_active = 'requests' %}
 
-{% block title %}مراجعة طلب {{ request_row.reference }} — أكاديمية مِعيار{% endblock %}
+{% block title %}مراجعة طلب {{ request_row.reference }} — مركز تدريب{% endblock %}
 {% block heading %}مراجعة طلب {{ request_row.reference }}{% endblock %}
 {% block subheading %}
   <p class="admin-sub">{{ request_row.course_title }} · وصل {{ request_row.created_at|since }}</p>
@@ -18,7 +18,7 @@
     <p class="panel-label">بيانات المتقدم</p>
     <h2 class="panel-title">{{ request_row.full_name }}</h2>
     <dl class="summary-list">
-      <li><span>الموبايل</span><strong>{{ request_row.phone }}</strong></li>
+      <li><span>الموبايل</span><strong>{{ request_row.phone|mask_phone }}</strong></li>
       <li><span>البريد</span><strong>{{ request_row.email or '—' }}</strong></li>
       <li><span>المستوى المختار</span><strong>{{ request_row.level_choice }}</strong></li>
       <li><span>المستوى المقترح</span><strong>{{ request_row.placement_level }} ({{ request_row.placement_score }} من 8)</strong></li>

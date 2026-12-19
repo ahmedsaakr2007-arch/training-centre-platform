@@ -7,7 +7,8 @@ formats are all checked here before anything is written.
 import re
 
 NAME_RE = re.compile(r"^[\u0600-\u06FF\u0750-\u077FA-Za-z][\u0600-\u06FF\u0750-\u077FA-Za-z\s'\-\.]{2,59}$")
-PHONE_RE = re.compile(r"^01[0125][0-9]{8}$")
+PHONE_RE = re.compile(r"^01[0125][0-9]{8}$")  # real Egyptian mobile, used at signup
+PHONE_LOOKUP_RE = re.compile(r"^01[0-9]{9}$")  # lookup only: matches stored demo numbers too
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 HTMLISH_RE = re.compile(r"[<>]")
 URL_RE = re.compile(r"^https://[A-Za-z0-9.\-]+\.[A-Za-z]{2,}(/[^\s<>\"']*)?$")
@@ -86,6 +87,19 @@ def validate_phone(raw) -> tuple:
         value = "0" + value[4:]
     if not PHONE_RE.match(value):
         return "", "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015."
+    return value, ""
+
+
+def validate_lookup_phone(raw) -> tuple:
+    """Looser than signup on purpose: a lookup has to match whatever was stored,
+    including the demo build's 019 numbers, which are not real operator prefixes."""
+    value = clean_text(raw, 20).replace(" ", "").replace("-", "")
+    if value.startswith("+20"):
+        value = "0" + value[3:]
+    elif value.startswith("0020"):
+        value = "0" + value[4:]
+    if not PHONE_LOOKUP_RE.match(value):
+        return "", "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01."
     return value, ""
 
 

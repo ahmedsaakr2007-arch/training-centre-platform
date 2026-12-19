@@ -1,8 +1,9 @@
 """Synthetic demo data for the review build.
 
-Every name, phone number and email address in this file is invented. Phone
-numbers are sequential placeholders (01000000001...) and all email addresses
-use example.com, so nothing here points at a real person.
+Every identity here is a role label, not a person: the accounts are "مدير المركز",
+"مدربة 1" and so on, and the students are "طالب 1" to "طالب 18". Phone numbers
+use the 019 prefix, which no Egyptian operator is allocated, with an all-zero
+subscriber block - a number that cannot exist. Emails use example.com.
 """
 
 import argparse
@@ -35,7 +36,7 @@ COURSES = [
         "start_date": "2027-01-10",
         "level": "مبتدئ",
         "instructor": "hoda",
-        "instructor_name": "م. هدى الشامي",
+        "instructor_name": "مدربة 1",
         "cover_image": "course-it.webp",
         "modules": [
             ("أساسيات الويب", 8, "HTML، CSS، التصميم المتجاوب، أدوات المتصفح"),
@@ -66,7 +67,7 @@ COURSES = [
         "start_date": "2027-01-17",
         "level": "متوسط",
         "instructor": "hoda",
-        "instructor_name": "م. هدى الشامي",
+        "instructor_name": "مدربة 1",
         "cover_image": "hero-training.webp",
         "modules": [
             ("Python للتحليل", 10, "المتغيرات، القوائم، الدوال، المكتبات"),
@@ -94,7 +95,7 @@ COURSES = [
         "start_date": "2027-01-05",
         "level": "مبتدئ",
         "instructor": "salma",
-        "instructor_name": "أ. سلمى فتحي",
+        "instructor_name": "مدربة 2",
         "cover_image": "course-marketing.webp",
         "modules": [
             ("العميل والرسالة", 8, "تحديد الجمهور، عرض القيمة، نبرة الكلام"),
@@ -124,7 +125,7 @@ COURSES = [
         "start_date": "2027-01-12",
         "level": "مبتدئ",
         "instructor": "youssef",
-        "instructor_name": "م. يوسف رامي",
+        "instructor_name": "مدرب 1",
         "cover_image": "course-design.webp",
         "modules": [
             ("أساسيات التصميم", 10, "التكوين، المسافات، اللون، الخط"),
@@ -153,7 +154,7 @@ COURSES = [
         "start_date": "2027-01-08",
         "level": "تحديد مستوى",
         "instructor": "youssef",
-        "instructor_name": "م. يوسف رامي",
+        "instructor_name": "مدرب 1",
         "cover_image": "course-language.webp",
         "modules": [
             ("التعريف بنفسك", 8, "تقديم النفس، الأسئلة البسيطة، النطق"),
@@ -182,7 +183,7 @@ COURSES = [
         "start_date": "2027-01-20",
         "level": "متوسط",
         "instructor": "salma",
-        "instructor_name": "أ. سلمى فتحي",
+        "instructor_name": "مدربة 2",
         "cover_image": "course-management.webp",
         "modules": [
             ("تحديد النطاق", 10, "الأهداف، المخرجات، حدود المشروع"),
@@ -197,31 +198,31 @@ COURSES = [
 ]
 
 ADMINS = [
-    ("admin", "منال عبد الرحمن", "admin"),
-    ("hoda", "م. هدى الشامي", "instructor"),
-    ("salma", "أ. سلمى فتحي", "instructor"),
-    ("youssef", "م. يوسف رامي", "instructor"),
+    ("admin", "مدير المركز", "admin"),
+    ("hoda", "مدربة 1", "instructor"),
+    ("salma", "مدربة 2", "instructor"),
+    ("youssef", "مدرب 1", "instructor"),
 ]
 
 STUDENTS = [
-    ("سارة إبراهيم مصطفى", "01000000001", "sara.i@example.com"),
-    ("محمد أشرف سليم", "01000000002", "mohamed.a@example.com"),
-    ("نورهان سيد كامل", "01000000003", "nourhan.s@example.com"),
-    ("أحمد جمال عبد الله", "01000000004", "ahmed.g@example.com"),
-    ("ملك حسن الشريف", "01000000005", "malak.h@example.com"),
-    ("يوسف عمرو فتحي", "01000000006", "youssef.a@example.com"),
-    ("دينا طارق منير", "01000000007", "dina.t@example.com"),
-    ("عمر خالد رمضان", "01000000008", "omar.k@example.com"),
-    ("هبة محمود عادل", "01000000009", "heba.m@example.com"),
-    ("كريم وليد سمير", "01000000010", "karim.w@example.com"),
-    ("ريم عبد الرحمن فؤاد", "01000000011", "reem.a@example.com"),
-    ("زياد مصطفى نبيل", "01000000012", "ziad.m@example.com"),
-    ("أمنية سامي رشاد", "01000000013", "omnia.s@example.com"),
-    ("حسام الدين فتحي", "01000000014", "hossam.f@example.com"),
-    ("مريم أشرف زكي", "01000000015", "mariam.a@example.com"),
-    ("طارق إسماعيل حسن", "01000000016", "tarek.i@example.com"),
-    ("سلمى نبيل عبد الحميد", "01000000017", "salma.n@example.com"),
-    ("أندرو مجدي صابر", "01000000018", "andrew.m@example.com"),
+    ("طالب 1", "01900000001", "student1@example.com"),
+    ("طالب 2", "01900000002", "student2@example.com"),
+    ("طالب 3", "01900000003", "student3@example.com"),
+    ("طالب 4", "01900000004", "student4@example.com"),
+    ("طالب 5", "01900000005", "student5@example.com"),
+    ("طالب 6", "01900000006", "student6@example.com"),
+    ("طالب 7", "01900000007", "student7@example.com"),
+    ("طالب 8", "01900000008", "student8@example.com"),
+    ("طالب 9", "01900000009", "student9@example.com"),
+    ("طالب 10", "01900000010", "student10@example.com"),
+    ("طالب 11", "01900000011", "student11@example.com"),
+    ("طالب 12", "01900000012", "student12@example.com"),
+    ("طالب 13", "01900000013", "student13@example.com"),
+    ("طالب 14", "01900000014", "student14@example.com"),
+    ("طالب 15", "01900000015", "student15@example.com"),
+    ("طالب 16", "01900000016", "student16@example.com"),
+    ("طالب 17", "01900000017", "student17@example.com"),
+    ("طالب 18", "01900000018", "student18@example.com"),
 ]
 
 # (student index, course slug, group index or None, level, score, mode, status, hours ago)

@@ -3,7 +3,7 @@
 import csv
 import io
 
-from flask import Blueprint, Response, abort, g
+from flask import Blueprint, Response, abort, current_app
 
 from .db import query_all, query_one
 from .security import admin_required, audit, assert_course_access
@@ -21,6 +21,15 @@ HEADERS = (
     "الحالة",
     "تاريخ التسجيل",
 )
+
+
+def _mask(phone: str) -> str:
+    """Demo build: the export carries masked numbers, like every other list."""
+    if not phone:
+        return ""
+    if not current_app.config.get("MASK_PHONES", True):
+        return phone
+    return f"{phone[:3]}****{phone[-4:]}" if len(phone) > 7 else "*" * len(phone)
 
 
 @bp.route("/courses/<int:course_id>/enrolments.csv")
@@ -51,7 +60,7 @@ def enrolments_csv(course_id: int):
             [
                 row["reference"],
                 row["full_name"],
-                row["phone"],
+                _mask(row["phone"]),
                 row["email"] or "",
                 row["placement_level"],
                 row["group_name"],

@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% set nav_active = 'dashboard' %}
 
-{% block title %}لوحة المتابعة — أكاديمية مِعيار{% endblock %}
+{% block title %}لوحة المتابعة — مركز تدريب{% endblock %}
 {% block heading %}لوحة المتابعة{% endblock %}
 {% block subheading %}
   <p class="admin-sub">نظرة سريعة على الطلبات الجديدة والمجموعات القريبة من الاكتمال.</p>
@@ -21,7 +21,7 @@
           <span class="notice-dot" aria-hidden="true"></span>
           <div class="notice-body">
             <p class="notice-title">{{ item.full_name }} — {{ item.course_title }}</p>
-            <p class="small muted">{{ item.reference }} · {{ item.created_at|since }} · {{ item.phone }}</p>
+            <p class="small muted">{{ item.reference }} · {{ item.created_at|since }} · {{ item.phone|mask_phone }}</p>
           </div>
           <a class="btn btn-primary btn-sm" href="{{ url_for('admin.request_detail', request_id=item.id) }}">راجع الطلب</a>
         </li>

@@ -44,9 +44,13 @@ def load_config() -> dict:
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": _bool("SESSION_COOKIE_SECURE", env == "production"),
-        "PERMANENT_SESSION_LIFETIME": 8 * 60 * 60,  # absolute cap, seconds
-        "IDLE_TIMEOUT": 30 * 60,  # sign out after this much inactivity
-        "STUDENT_SESSION_TIMEOUT": 45 * 60,
+        # Sessions, in seconds. The defaults are the shipped policy; the env vars
+        # exist so a tester can shorten them instead of waiting half an hour.
+        "PERMANENT_SESSION_LIFETIME": int(os.environ.get("SESSION_MAX_HOURS", "8")) * 60 * 60,
+        "IDLE_TIMEOUT": int(os.environ.get("SESSION_IDLE_MINUTES", "30")) * 60,
+        "STUDENT_SESSION_TIMEOUT": int(os.environ.get("STUDENT_SESSION_MINUTES", "45")) * 60,
+        # Demo build: mask phone numbers in lists and exports.
+        "MASK_PHONES": _bool("MASK_PHONES", True),
         # Uploads: hard request cap plus a per-file cap checked after parsing.
         "MAX_CONTENT_LENGTH": 6 * 1024 * 1024,
         "MAX_UPLOAD_BYTES": 5 * 1024 * 1024,

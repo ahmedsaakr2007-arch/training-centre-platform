@@ -31,6 +31,22 @@ no third-party icon set.
 
 ## Data
 
-All names, phone numbers, emails, course names and the tenant name ("أكاديمية مِعيار") are invented for the
+All names, phone numbers, emails, course names and the tenant name ("مركز تدريب") are invented for the
 review build. Phone numbers are sequential placeholders (01000000001…), emails use `example.com`, and lecture
 links use `meet.example.com`.
+
+## Font licence — the answer in writing
+
+The four IBM Plex Sans Arabic files are redistributed **with the licence text in the repository**:
+`app/static/fonts/OFL.txt` (SIL Open Font License 1.1, including the copyright line
+"Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"") and `app/static/fonts/NOTICE.txt`
+(source, files, and the two clauses quoted below).
+
+The OFL requires it. Condition 2 says original or modified versions "may be bundled, redistributed
+and/or sold with any software, **provided that each copy contains the above copyright notice and this
+license**", and allows those to be "stand-alone text files". Condition 5 requires that the font
+"must be distributed entirely under this license".
+
+What that means here: the `.ttf` files never travel alone — the repo carries OFL.txt beside them, and
+NOTICE.txt names the files it covers. If the fonts are ever copied into another project, copy both
+text files with them. The font is not sold by itself, not renamed, and not modified.
