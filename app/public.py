@@ -209,6 +209,10 @@ def enrol(slug):
             except EnrolError as exc:
                 errors["form"] = str(exc)
             else:
+                # The browser that just enrolled gets a short-lived receipt session
+                # so it can see its own details. The URL alone shows nothing personal.
+                session["receipt_reference"] = reference
+                session["receipt_at"] = time.time()
                 return redirect(url_for("public.enrol_done", reference=reference))
 
         return (
@@ -237,18 +241,40 @@ def enrol(slug):
     )
 
 
+RECEIPT_TTL = 30 * 60
+
+
 @bp.route("/enrol/done/<reference>")
 def enrol_done(reference):
+    """A public receipt, and nothing personal.
+
+    The reference is unguessable, but a link can be shared, forwarded or
+    screenshotted, so the unauthenticated view carries only the reference and the
+    course. Details appear only for the session that created the request (a
+    short-lived receipt) or through the reference-plus-phone lookup.
+    """
+    ref = clean_text(reference, 20).upper()
     row = query_one(
         """SELECT r.*, c.title AS course_title, c.slug, g.name AS group_name
            FROM requests r JOIN courses c ON c.id = r.course_id
            LEFT JOIN groups g ON g.id = r.group_id
            WHERE r.reference = ?""",
-        (clean_text(reference, 20).upper(),),
+        (ref,),
     )
     if row is None:
         abort(404)
-    return render_template("enrol_done.html", request_row=row)
+
+    receipt_fresh = (
+        session.get("receipt_reference") == ref
+        and (time.time() - session.get("receipt_at", 0)) < RECEIPT_TTL
+    )
+    return render_template(
+        "enrol_done.html",
+        reference=row["reference"],
+        course_title=row["course_title"],
+        request_row=row,
+        detailed=receipt_fresh,
+    )
 
 
 # --------------------------------------------------------------------------
@@ -341,4 +367,6 @@ def student_logout():
     session.pop("student_request_id", None)
     session.pop("student_ref", None)
     session.pop("student_at", None)
+    session.pop("receipt_reference", None)
+    session.pop("receipt_at", None)
     return redirect(url_for("public.index"))

@@ -356,16 +356,74 @@ def test_seeded_references_are_unguessable(app):
     assert not any(ref[3:].isdigit() for ref in refs)
 
 
-def test_confirmation_page_shows_only_what_the_enroller_knows(client, app):
+def _enrol(client, slug="fullstack-web", phone="01000000999"):
+    from conftest import token as csrf_of
+
+    data = {
+        "full_name": "سلمى عبد الله",
+        "phone": phone,
+        "email": "student99@example.com",
+        "preferred_mode": "onsite",
+        "level_choice": "مبتدئ",
+        "notes": "ملاحظة",
+        "consent": "on",
+        "q_experience": "none",
+        "q_hours": "low",
+        "q_tools": "no",
+        "q_goal": "basics",
+        "csrf_token": csrf_of(client, f"/courses/{slug}/enrol"),
+    }
+    response = client.post(f"/courses/{slug}/enrol", data=data)
+    assert response.status_code == 302
+    return response.headers["Location"]
+
+
+def test_confirmation_is_a_receipt_for_a_stranger(app):
+    """The URL alone must reveal nothing personal - it can be forwarded or screenshotted."""
+    enroller = app.test_client()
+    location = _enrol(enroller)
+
     conn = _db(app)
-    row = conn.execute("SELECT * FROM requests ORDER BY id LIMIT 1").fetchone()
+    row = conn.execute("SELECT * FROM requests WHERE phone = '01000000999'").fetchone()
     conn.close()
-    html = client.get(f"/enrol/done/{row['reference']}").get_data(as_text=True)
+
+    stranger = app.test_client()  # no session, no receipt
+    html = stranger.get(location).get_data(as_text=True)
     assert row["reference"] in html
-    assert row["full_name"] in html
-    assert row["phone"] not in html
-    assert "019****" not in html
-    assert (row["email"] or "student") not in html
+    for secret in (row["full_name"], row["phone"], row["email"], row["placement_level"],
+                   "مجموعة الأحد والثلاثاء", "طلب جديد", "معتمد", "مرفوض"):
+        assert secret not in html, f"receipt leaked {secret!r}"
+    assert "status-chip" not in html, "the receipt must not render a status chip"
+
+
+def test_the_enrolling_session_sees_its_own_details(app):
+    enroller = app.test_client()
+    location = _enrol(enroller)
+    html = enroller.get(location).get_data(as_text=True)
+    assert "سلمى عبد الله" in html
+    assert "طلب جديد" in html
+
+
+def test_reference_plus_phone_returns_the_details(app):
+    enroller = app.test_client()
+    location = _enrol(enroller)
+    reference = location.rsplit("/", 1)[-1]
+
+    stranger = app.test_client()
+    token = csrf_from(stranger.get("/student"))
+    ok = stranger.post(
+        "/student", data={"reference": reference, "phone": "01000000999", "csrf_token": token}
+    )
+    assert ok.status_code == 302
+    html = stranger.get("/student/home").get_data(as_text=True)
+    assert "سلمى عبد الله" in html
+
+    other = app.test_client()
+    token = csrf_from(other.get("/student"))
+    bad = other.post(
+        "/student", data={"reference": reference, "phone": "01000000998", "csrf_token": token}
+    )
+    assert bad.status_code == 404
 
 
 def test_lookup_stays_rate_limited(client, app):
