@@ -77,13 +77,13 @@
     <h2>الدورات والمجموعات</h2>
   </div>
   <div class="table-wrap">
-    <table class="data-table admin-table">
+    <table class="data-table admin-table responsive-table">
       <thead>
         <tr>
           <th scope="col">الدورة</th>
           <th scope="col">البداية</th>
           <th scope="col">طلبات جديدة</th>
-          <th scope="col">معتمدين / سعة</th>
+          <th scope="col">المحجوز من السعة</th>
           <th scope="col">إجراءات</th>
         </tr>
       </thead>
@@ -98,10 +98,11 @@
             <td data-label="طلبات جديدة">
               {% if card.new_count %}<span class="badge">{{ card.new_count }}</span>{% else %}<span class="muted">—</span>{% endif %}
             </td>
-            <td data-label="معتمدين / سعة">
+            <td data-label="المحجوز من السعة">
               <div class="seat-meter">
                 <progress value="{{ card.capacity.taken }}" max="{{ card.capacity.total or 1 }}"></progress>
-                <span class="small muted">{{ card.enrolled }} / {{ card.capacity.total }}</span>
+                <span class="small muted">محجوز {{ card.capacity.taken }} من {{ card.capacity.total }}</span>
+                <span class="small muted">{{ card.enrolled }} معتمد · {{ card.capacity.taken - card.enrolled }} منتظر</span>
               </div>
             </td>
             <td data-label="إجراءات">

@@ -25,6 +25,11 @@
 </article>
 {% endmacro %}
 
+{#
+  The bar and the sentence always count the same thing: seats occupied
+  (approved + pending) out of capacity. Numbers are separated by words, never by
+  a bare "/", so bidi reordering cannot swap them.
+#}
 {% macro seat_meter(group) %}
 <div class="seat-meter">
   <progress value="{{ group.taken }}" max="{{ group.row.capacity }}"></progress>
@@ -32,9 +37,9 @@
     {% if not group.row.is_open %}
       مقفولة
     {% elif group.full %}
-      اكتملت ({{ group.taken }}/{{ group.row.capacity }})
+      مكتملة: محجوز {{ group.taken }} من {{ group.row.capacity }}
     {% else %}
-      فاضل {{ group.left }} من {{ group.row.capacity }}
+      محجوز {{ group.taken }} من {{ group.row.capacity }} · فاضل {{ group.left }}
     {% endif %}
   </span>
 </div>

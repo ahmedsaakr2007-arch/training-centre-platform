@@ -30,7 +30,8 @@
           <td data-label="المقاعد">
             <div class="seat-meter">
               <progress value="{{ group.taken }}" max="{{ group.row.capacity }}"></progress>
-              <span class="small muted">{{ group.approved }} معتمد · {{ group.pending }} منتظر · سعة {{ group.row.capacity }}</span>
+              <span class="small muted">محجوز {{ group.taken }} من {{ group.row.capacity }}</span>
+              <span class="small muted">{{ group.approved }} معتمد · {{ group.pending }} منتظر</span>
             </div>
           </td>
           <td data-label="الحالة">

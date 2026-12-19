@@ -53,8 +53,11 @@ def rate_clear(bucket: str) -> None:
     get_db().execute("DELETE FROM rate_events WHERE bucket = ?", (bucket,))
 
 
-def audit(action: str, target: str = "", detail: str = "") -> None:
-    actor = g.get("admin")["username"] if g.get("admin") else "public"
+def audit(action: str, target: str = "", detail: str = "", actor: str | None = None) -> None:
+    """Record an administrative action. Sign-in events pass the actor explicitly,
+    because the session is only created after the check succeeds."""
+    if actor is None:
+        actor = g.get("admin")["username"] if g.get("admin") else "public"
     get_db().execute(
         "INSERT INTO audit_log (actor, action, target, detail, ip_hash) VALUES (?, ?, ?, ?, ?)",
         (actor, action, target, detail, hash_ip(client_ip())),

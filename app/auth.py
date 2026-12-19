@@ -79,7 +79,7 @@ def login():
             stored = row["password_hash"] if row else _DUMMY_HASH
             ok = verify_password(stored, password)
             if not ok or row is None or len(password) < 8:
-                audit("login_failed", username)
+                audit("login_failed", "", f"ip={hash_ip(ip)}", actor=username)
                 status = 401
                 error = "بيانات الدخول غير صحيحة."
             else:
@@ -93,7 +93,7 @@ def login():
                     "UPDATE admins SET last_login_at = datetime('now') WHERE id = ?",
                     (row["id"],),
                 )
-                audit("login_ok", row["username"], f"ip={hash_ip(ip)}")
+                audit("login_ok", "", f"ip={hash_ip(ip)}", actor=row["username"])
                 return redirect(_safe_next(request.args.get("next", "")))
 
     return render_template("admin/login.html", error=error), status

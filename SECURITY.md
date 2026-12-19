@@ -5,7 +5,7 @@ Scope: the whole app as delivered. Nothing is deployed; no real data exists in t
 
 ## How it was checked
 
-1. `python -m pytest -q` — 71 automated tests (`tests/`), including the rules below.
+1. `python -m pytest -q` — 75 automated tests (`tests/`), including the rules below.
 2. Manual pass over every route with the dev server: unauthenticated, as instructor, as admin.
 3. Static scan of the source for secrets, dynamic SQL and client-side trust.
 4. Screenshot pass at 390px and 1280px, plus dark mode, checking layout and console errors.

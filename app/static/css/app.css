@@ -1052,6 +1052,10 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   .responsive-table td[data-label="إجراءات"]::before { content: ""; }
   .responsive-table td[data-label="إجراء"],
   .responsive-table td[data-label="إجراءات"] { grid-template-columns: minmax(0, 1fr); }
+  /* pills keep their own width inside the stacked cells */
+  .responsive-table td > .badge,
+  .responsive-table td > .status-chip,
+  .responsive-table td > .btn { justify-self: start; }
   .responsive-table td[colspan] { display: block; text-align: center; }
   .responsive-table td[colspan]::before { content: ""; }
   .table-wrap { border: 0; background: transparent; }
