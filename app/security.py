@@ -187,7 +187,9 @@ def _set_headers(response):
         response.headers.setdefault(
             "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
         )
-    if request.path.startswith("/admin") or request.path.startswith("/student"):
+    # Admin, student portal and the enrolment receipt are per-person pages: never
+    # cached by a browser or a shared proxy, on either variant of the receipt.
+    if request.path.startswith(("/admin", "/student", "/enrol/done")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

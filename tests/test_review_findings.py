@@ -388,7 +388,9 @@ def test_confirmation_is_a_receipt_for_a_stranger(app):
     conn.close()
 
     stranger = app.test_client()  # no session, no receipt
-    html = stranger.get(location).get_data(as_text=True)
+    response = stranger.get(location)
+    assert response.headers.get("Cache-Control") == "no-store"
+    html = response.get_data(as_text=True)
     assert row["reference"] in html
     for secret in (row["full_name"], row["phone"], row["email"], row["placement_level"],
                    "مجموعة الأحد والثلاثاء", "طلب جديد", "معتمد", "مرفوض"):
@@ -399,7 +401,9 @@ def test_confirmation_is_a_receipt_for_a_stranger(app):
 def test_the_enrolling_session_sees_its_own_details(app):
     enroller = app.test_client()
     location = _enrol(enroller)
-    html = enroller.get(location).get_data(as_text=True)
+    response = enroller.get(location)
+    assert response.headers.get("Cache-Control") == "no-store"
+    html = response.get_data(as_text=True)
     assert "سلمى عبد الله" in html
     assert "طلب جديد" in html
 
