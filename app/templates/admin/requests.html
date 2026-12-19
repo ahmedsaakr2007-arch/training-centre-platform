@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'requests' %}
+
+{% block title %}الطلبات — أكاديمية مِعيار{% endblock %}
+{% block heading %}الطلبات{% endblock %}
+{% block subheading %}<p class="admin-sub">{{ requests|length }} طلب معروض. الفلاتر بتشتغل من الخادم.</p>{% endblock %}
+
+{% block content %}
+
+<form class="filters filters-admin" method="get" action="{{ url_for('admin.requests_list') }}">
+  <div class="field">
+    <label for="q">بحث</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="اسم، رقم، أو كود طلب" maxlength="60">
+  </div>
+  <div class="field">
+    <label for="status">الحالة</label>
+    <select id="status" name="status">
+      <option value="">كل الحالات</option>
+      <option value="new" {% if status == 'new' %}selected{% endif %}>جديد</option>
+      <option value="contacted" {% if status == 'contacted' %}selected{% endif %}>تم التواصل</option>
+      <option value="approved" {% if status == 'approved' %}selected{% endif %}>معتمد</option>
+      <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>مرفوض</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="course">الدورة</label>
+    <select id="course" name="course">
+      <option value="">كل الدورات</option>
+      {% for item in courses %}
+        <option value="{{ item.id }}" {% if course_id == item.id %}selected{% endif %}>{{ item.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field field-actions">
+    <button class="btn btn-primary" type="submit">تطبيق</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.requests_list') }}">إلغاء</a>
+  </div>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table admin-table responsive-table">
+    <thead>
+      <tr>
+        <th scope="col">كود الطلب</th>
+        <th scope="col">الاسم</th>
+        <th scope="col">الدورة</th>
+        <th scope="col">المجموعة</th>
+        <th scope="col">المستوى</th>
+        <th scope="col">الحالة</th>
+        <th scope="col">التاريخ</th>
+        <th scope="col"><span class="visually-hidden">إجراء</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in requests %}
+        <tr>
+          <td data-label="كود الطلب"><code>{{ row.reference }}</code></td>
+          <th scope="row" data-label="الاسم">{{ row.full_name }}<span class="small muted block">{{ row.phone }}</span></th>
+          <td data-label="الدورة">{{ row.course_title }}</td>
+          <td data-label="المجموعة">{{ row.group_name or '—' }}</td>
+          <td data-label="المستوى">{{ row.placement_level }}</td>
+          <td data-label="الحالة"><span class="status-chip status-{{ row.status }}">{{ row.status|status_ar }}</span></td>
+          <td data-label="التاريخ"><span class="small">{{ row.created_at|since }}</span></td>
+          <td data-label="إجراء"><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.request_detail', request_id=row.id) }}">مراجعة</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="muted center">مفيش طلبات مطابقة للفلتر.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+"""Public pages: rendering, RTL, demo notice, no hotlinked assets."""
+
+import re
+
+
+def test_home_renders_rtl_and_demo_notice(client):
+    page = client.get("/")
+    html = page.get_data(as_text=True)
+    assert page.status_code == 200
+    assert 'lang="ar"' in html and 'dir="rtl"' in html
+    assert "نسخة تجريبية" in html
+    assert "بيانات" in html
+
+
+def test_all_images_are_local(client):
+    for path in ("/", "/courses", "/courses/fullstack-web"):
+        html = client.get(path).get_data(as_text=True)
+        sources = re.findall(r'<img[^>]+src="([^"]+)"', html)
+        assert sources, f"no images on {path}"
+        for src in sources:
+            assert src.startswith("/static/img/"), src
+
+
+def test_catalogue_lists_published_courses(client):
+    html = client.get("/courses").get_data(as_text=True)
+    assert "تطوير الويب من الصفر" in html
+    assert "التسويق الرقمي" in html
+
+
+def test_catalogue_filter_by_category(client):
+    html = client.get("/courses?category=لغات").get_data(as_text=True)
+    assert "الإنجليزية للمحادثة" in html
+    assert "التصميم الجرافيكي العملي" not in html
+
+
+def test_course_detail_shows_modules_and_seats(client):
+    html = client.get("/courses/fullstack-web").get_data(as_text=True)
+    assert "أساسيات الويب" in html
+    assert "فاضل" in html
+
+
+def test_unpublished_course_is_hidden(client, app):
+    import sqlite3
+
+    conn = sqlite3.connect(app.config["DATABASE"])
+    conn.execute("UPDATE courses SET is_published = 0 WHERE slug = 'spoken-english'")
+    conn.commit()
+    conn.close()
+    assert client.get("/courses/spoken-english").status_code == 404
+    assert "الإنجليزية للمحادثة" not in client.get("/courses").get_data(as_text=True)
+
+
+def test_unknown_course_404(client):
+    page = client.get("/courses/does-not-exist")
+    assert page.status_code == 404
+    assert "Traceback" not in page.get_data(as_text=True)
+
+
+def test_healthz(client):
+    assert client.get("/healthz").data == b"ok"

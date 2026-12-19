@@ -1,0 +1,90 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'courses' %}
+
+{% block title %}مجموعات {{ course.title }} — أكاديمية مِعيار{% endblock %}
+{% block heading %}مجموعات {{ course.title }}{% endblock %}
+{% block subheading %}<p class="admin-sub">السعة والمقاعد محسوبة من الخادم: المعتمدين + الطلبات المنتظرة.</p>{% endblock %}
+
+{% block content %}
+
+{% if error %}<div class="notice notice-error" role="alert">{{ error }}</div>{% endif %}
+
+<div class="table-wrap">
+  <table class="data-table admin-table responsive-table">
+    <thead>
+      <tr>
+        <th scope="col">المجموعة</th>
+        <th scope="col">المواعيد</th>
+        <th scope="col">الحضور</th>
+        <th scope="col">المقاعد</th>
+        <th scope="col">الحالة</th>
+        <th scope="col"><span class="visually-hidden">إجراء</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for group in groups %}
+        <tr>
+          <th scope="row" data-label="المجموعة">{{ group.row.name }}</th>
+          <td data-label="المواعيد">{{ group.row.schedule_text }}</td>
+          <td data-label="الحضور">{{ group.row.mode|mode_ar }}</td>
+          <td data-label="المقاعد">
+            <div class="seat-meter">
+              <progress value="{{ group.taken }}" max="{{ group.row.capacity }}"></progress>
+              <span class="small muted">{{ group.approved }} معتمد · {{ group.pending }} منتظر · سعة {{ group.row.capacity }}</span>
+            </div>
+          </td>
+          <td data-label="الحالة">
+            <span class="status-chip {{ 'status-approved' if group.row.is_open else 'status-rejected' }}">
+              {{ 'مفتوحة' if group.row.is_open else 'مقفولة' }}
+            </span>
+          </td>
+          <td data-label="إجراء">
+            <form method="post" action="{{ url_for('admin.group_toggle', course_id=course.id, group_id=group.row.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ 'اقفل' if group.row.is_open else 'افتح' }}</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted center">مفيش مجموعات. أضف مجموعة من الفورم تحت.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<section class="admin-section">
+  <div class="admin-section-head"><h2>إضافة مجموعة</h2></div>
+  <form class="form-card form-grid" method="post" action="{{ url_for('admin.groups', course_id=course.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">اسم المجموعة</label>
+      <input id="name" name="name" type="text" maxlength="40" required>
+    </div>
+    <div class="field">
+      <label for="mode">نوع الحضور</label>
+      <select id="mode" name="mode">
+        {% for mode in modes %}
+          <option value="{{ mode }}">{{ mode|mode_ar }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="schedule_text">المواعيد</label>
+      <input id="schedule_text" name="schedule_text" type="text" maxlength="80" placeholder="الأحد والثلاثاء 6:00 - 9:00 م" required>
+    </div>
+    <div class="field">
+      <label for="capacity">السعة</label>
+      <input id="capacity" name="capacity" type="number" min="1" max="60" value="14" required>
+    </div>
+    <div class="field">
+      <label for="instructor_name">المدرب</label>
+      <input id="instructor_name" name="instructor_name" type="text" maxlength="60" value="{{ course.instructor_name }}">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">إضافة</button>
+    </div>
+  </form>
+</section>
+
+<p><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.courses_list') }}">رجوع للدورات</a></p>
+{% endblock %}

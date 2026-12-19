@@ -1,0 +1,41 @@
+{% macro course_card(course, capacity=None) %}
+<article class="course-card">
+  <a class="course-card-media" href="{{ url_for('public.course_detail', slug=course.slug) }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ url_for('static', filename='img/' ~ course.cover_image) }}" alt="" width="1200" height="675" loading="lazy">
+  </a>
+  <div class="course-card-body">
+    <div class="card-topline">
+      <span class="eyebrow">{{ course.category }}</span>
+      <span class="pill pill-mode">{{ course.mode|mode_ar }}</span>
+    </div>
+    <h3 class="course-card-title">
+      <a href="{{ url_for('public.course_detail', slug=course.slug) }}">{{ course.title }}</a>
+    </h3>
+    <p class="muted small">{{ course.summary }}</p>
+    <ul class="meta-row">
+      <li>{{ course.duration_weeks }} أسابيع</li>
+      <li>{{ course.hours_total }} ساعة</li>
+      <li>يبدأ {{ course.start_date|date_ar }}</li>
+    </ul>
+    <div class="course-card-foot">
+      <span class="price">{{ course.fee_egp|money }} <small>ج.م</small></span>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('public.course_detail', slug=course.slug) }}">التفاصيل والتسجيل</a>
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro seat_meter(group) %}
+<div class="seat-meter">
+  <progress value="{{ group.taken }}" max="{{ group.row.capacity }}"></progress>
+  <span class="small {% if group.full %}text-danger{% else %}muted{% endif %}">
+    {% if not group.row.is_open %}
+      مقفولة
+    {% elif group.full %}
+      اكتملت ({{ group.taken }}/{{ group.row.capacity }})
+    {% else %}
+      فاضل {{ group.left }} من {{ group.row.capacity }}
+    {% endif %}
+  </span>
+</div>
+{% endmacro %}

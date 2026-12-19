@@ -1,0 +1,134 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'dashboard' %}
+
+{% block title %}لوحة المتابعة — أكاديمية مِعيار{% endblock %}
+{% block heading %}لوحة المتابعة{% endblock %}
+{% block subheading %}
+  <p class="admin-sub">نظرة سريعة على الطلبات الجديدة والمجموعات القريبة من الاكتمال.</p>
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+  <div class="admin-section-head">
+    <h2>طلبات جديدة محتاجة مراجعة</h2>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.requests_list', status='new') }}">كل الطلبات الجديدة</a>
+  </div>
+  {% if notices %}
+    <ul class="notice-list">
+      {% for item in notices %}
+        <li>
+          <span class="notice-dot" aria-hidden="true"></span>
+          <div class="notice-body">
+            <p class="notice-title">{{ item.full_name }} — {{ item.course_title }}</p>
+            <p class="small muted">{{ item.reference }} · {{ item.created_at|since }} · {{ item.phone }}</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('admin.request_detail', request_id=item.id) }}">راجع الطلب</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">مفيش طلبات جديدة دلوقتي. أي طلب جديد هيظهر هنا فورًا.</p>
+  {% endif %}
+</section>
+
+<section class="stat-cards">
+  <div class="stat-card">
+    <p class="stat-label">طلبات جديدة</p>
+    <p class="stat-value">{{ totals.new }}</p>
+    <p class="small muted">محتاجة مراجعة</p>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">مسجلين معتمدين</p>
+    <p class="stat-value">{{ totals.enrolled }}</p>
+    <p class="small muted">في كل الدورات</p>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">مقاعد متاحة</p>
+    <p class="stat-value">{{ totals.left }}</p>
+    <p class="small muted">من إجمالي {{ totals.seats }}</p>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">دورات</p>
+    <p class="stat-value">{{ totals.courses }}</p>
+    <p class="small muted">تحت إدارتك</p>
+  </div>
+</section>
+
+{% if alerts %}
+<section class="admin-section">
+  <div class="admin-section-head">
+    <h2>مجموعات قربت تكتمل</h2>
+  </div>
+  <ul class="alert-list">
+    {% for card in alerts %}
+      <li>
+        <strong>{{ card.course.title }}</strong>
+        <span class="muted small">فاضل {{ card.capacity.open_left }} مقعد من {{ card.capacity.total }}</span>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.groups', course_id=card.course.id) }}">إدارة المجموعات</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="admin-section">
+  <div class="admin-section-head">
+    <h2>الدورات والمجموعات</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table admin-table">
+      <thead>
+        <tr>
+          <th scope="col">الدورة</th>
+          <th scope="col">البداية</th>
+          <th scope="col">طلبات جديدة</th>
+          <th scope="col">معتمدين / سعة</th>
+          <th scope="col">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for card in cards %}
+          <tr>
+            <th scope="row" data-label="الدورة">
+              <a href="{{ url_for('admin.course_edit', course_id=card.course.id) }}">{{ card.course.title }}</a>
+              <span class="small muted block">{{ card.course.mode|mode_ar }}</span>
+            </th>
+            <td data-label="البداية">{{ card.course.start_date|date_ar }}</td>
+            <td data-label="طلبات جديدة">
+              {% if card.new_count %}<span class="badge">{{ card.new_count }}</span>{% else %}<span class="muted">—</span>{% endif %}
+            </td>
+            <td data-label="معتمدين / سعة">
+              <div class="seat-meter">
+                <progress value="{{ card.capacity.taken }}" max="{{ card.capacity.total or 1 }}"></progress>
+                <span class="small muted">{{ card.enrolled }} / {{ card.capacity.total }}</span>
+              </div>
+            </td>
+            <td data-label="إجراءات">
+              <div class="row-actions">
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.requests_list', course=card.course.id) }}">الطلبات</a>
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.enrolments', course_id=card.course.id) }}">الكشف</a>
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.materials', course_id=card.course.id) }}">الملخصات</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if recent %}
+<section class="admin-section">
+  <div class="admin-section-head"><h2>آخر النشاط</h2></div>
+  <ul class="activity-list">
+    {% for row in recent %}
+      <li>
+        <span class="activity-action">{{ row.action|action_ar }}</span>
+        <span class="muted small">{{ row.actor }}{% if row.target %} · {{ row.target }}{% endif %} · {{ row.ts|since }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}تم إرسال الطلب — أكاديمية مِعيار{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap narrow">
+    <div class="panel panel-success">
+      <p class="eyebrow">تم إرسال الطلب</p>
+      <h1>وصلنا طلبك</h1>
+      <p class="lede">فريق المركز هيراجع الطلب ويأكد المجموعة. تقدر تتابع الحالة برقم الطلب ورقم الموبايل.</p>
+
+      <div class="reference-box">
+        <span class="muted small">رقم الطلب</span>
+        <strong class="reference">{{ request_row.reference }}</strong>
+      </div>
+
+      <dl class="summary-list">
+        <li><span>الاسم</span><strong>{{ request_row.full_name }}</strong></li>
+        <li><span>الدورة</span><strong>{{ request_row.course_title }}</strong></li>
+        <li><span>المستوى المقترح</span><strong>{{ request_row.placement_level }}</strong></li>
+        <li><span>المجموعة</span><strong>{{ request_row.group_name or 'بانتظار الترشيح' }}</strong></li>
+        <li><span>حالة الطلب</span><strong>{{ request_row.status|status_ar }}</strong></li>
+      </dl>
+
+      <div class="notice notice-warn">
+        دي نسخة تجريبية: الطلب متسجل في قاعدة بيانات العرض بس، ومش هيتم التواصل معاك.
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-primary" href="{{ url_for('public.student_lookup') }}">متابعة الطلب</a>
+        <a class="btn btn-ghost" href="{{ url_for('public.courses') }}">دورات تانية</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}لوحة المركز — أكاديمية مِعيار{% endblock %}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="admin-body">
+  <div class="demo-strip">
+    <div class="wrap">
+      <strong>نسخة تجريبية</strong>
+      <span>بيانات العرض وهمية بالكامل. الحسابات هنا للتجربة بس.</span>
+    </div>
+  </div>
+
+  <div class="admin-shell">
+    <aside class="admin-side" id="admin-side">
+      <a class="brand brand-admin" href="{{ url_for('admin.dashboard') }}">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <path d="M11 27.5V18.2c0-3.4 2.6-6.2 6-6.2s6 2.8 6 6.2v9.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M23 27.5V21c0-2.1 1.6-3.8 3.6-3.8S30 18.9 30 21v6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="11" cy="30.4" r="1.9" fill="currentColor"/>
+          <circle cx="23" cy="30.4" r="1.9" fill="currentColor"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">أكاديمية مِعيار</span>
+          <span class="brand-sub">لوحة المركز</span>
+        </span>
+      </a>
+
+      <nav class="admin-nav" aria-label="تنقل اللوحة">
+        <a href="{{ url_for('admin.dashboard') }}" class="{% if nav_active == 'dashboard' %}is-active{% endif %}">لوحة المتابعة</a>
+        <a href="{{ url_for('admin.requests_list') }}" class="{% if nav_active == 'requests' %}is-active{% endif %}">
+          الطلبات
+          {% if admin_new_count %}<span class="badge">{{ admin_new_count }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('admin.courses_list') }}" class="{% if nav_active == 'courses' %}is-active{% endif %}">الدورات</a>
+        {% if g.admin and g.admin.role == 'admin' %}
+          <a href="{{ url_for('admin.audit_log') }}" class="{% if nav_active == 'audit' %}is-active{% endif %}">سجل النشاط</a>
+        {% endif %}
+        <a href="{{ url_for('public.index') }}">الموقع العام</a>
+      </nav>
+
+      <div class="admin-user">
+        <p class="admin-user-name">{{ g.admin.full_name }}</p>
+        <p class="small muted">{{ 'مدير المركز' if g.admin.role == 'admin' else 'مدرب' }}</p>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost btn-sm btn-block" type="submit">خروج</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-top">
+        <button class="nav-toggle nav-toggle-admin" type="button" aria-expanded="false" aria-controls="admin-side" data-nav-toggle>
+          <span class="nav-toggle-bars" aria-hidden="true"></span>
+          القائمة
+        </button>
+        <div>
+          <h1>{% block heading %}لوحة المتابعة{% endblock %}</h1>
+          {% block subheading %}{% endblock %}
+        </div>
+        <span class="admin-chip">{{ g.admin.full_name }}</span>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list flash-list-inline" role="status">
+            {% for category, message in messages %}
+              <p class="flash flash-{{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main class="admin-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

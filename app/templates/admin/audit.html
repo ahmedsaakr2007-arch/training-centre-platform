@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'audit' %}
+
+{% block title %}سجل النشاط — أكاديمية مِعيار{% endblock %}
+{% block heading %}سجل النشاط{% endblock %}
+{% block subheading %}<p class="admin-sub">آخر 150 عملية: دخول، مراجعة طلبات، تعديل دورات، تصدير كشوف.</p>{% endblock %}
+
+{% block content %}
+
+<div class="table-wrap">
+  <table class="data-table admin-table responsive-table">
+    <thead>
+      <tr>
+        <th scope="col">الوقت</th>
+        <th scope="col">المستخدم</th>
+        <th scope="col">العملية</th>
+        <th scope="col">الهدف</th>
+        <th scope="col">تفاصيل</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td data-label="الوقت"><span class="small">{{ row.ts|datetime_ar }}</span></td>
+          <td data-label="المستخدم">{{ row.actor }}</td>
+          <td data-label="العملية"><code>{{ row.action|action_ar }}</code></td>
+          <td data-label="الهدف">{{ row.target or '—' }}</td>
+          <td data-label="تفاصيل"><span class="small muted">{{ row.detail or '' }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted center">السجل فاضي.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

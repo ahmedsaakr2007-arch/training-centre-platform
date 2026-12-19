@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "_macros.html" import seat_meter %}
+
+{% block title %}{{ course.title }} — أكاديمية مِعيار{% endblock %}
+{% block description %}{{ course.summary }}{% endblock %}
+
+{% block content %}
+<section class="course-hero">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="{{ url_for('public.index') }}">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ url_for('public.courses') }}">الدورات</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ course.title }}</span>
+    </nav>
+    <div class="course-hero-grid">
+      <div>
+        <div class="chip-row">
+          <span class="pill">{{ course.category }}</span>
+          <span class="pill pill-mode">{{ course.mode|mode_ar }}</span>
+          <span class="pill pill-soft">المستوى: {{ course.level }}</span>
+        </div>
+        <h1>{{ course.title }}</h1>
+        <p class="lede">{{ course.summary }}</p>
+        <ul class="meta-row meta-row-lg">
+          <li>{{ course.duration_weeks }} أسابيع</li>
+          <li>{{ course.hours_total }} ساعة تدريب</li>
+          <li>تبدأ {{ course.start_date|date_ar }}</li>
+          <li>المدرب: {{ course.instructor_name }}</li>
+        </ul>
+      </div>
+      <figure class="course-hero-media">
+        <img src="{{ url_for('static', filename='img/' ~ course.cover_image) }}" alt="" width="1200" height="675">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap detail-grid">
+    <div class="detail-main">
+      <h2>عن الدورة</h2>
+      <p>{{ course.description }}</p>
+
+      <h2>الوحدات</h2>
+      <ol class="module-list">
+        {% for module in modules %}
+          <li>
+            <details {% if loop.first %}open{% endif %}>
+              <summary>
+                <span class="module-num">{{ loop.index }}</span>
+                <span class="module-title">{{ module.title }}</span>
+                <span class="module-hours">{{ module.hours }} ساعة</span>
+              </summary>
+              <p class="muted">{{ module.topics }}</p>
+            </details>
+          </li>
+        {% endfor %}
+      </ol>
+
+      <h2>المجموعات المتاحة</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption class="visually-hidden">المجموعات ومواعيدها والمقاعد المتبقية</caption>
+          <thead>
+            <tr>
+              <th scope="col">المجموعة</th>
+              <th scope="col">المواعيد</th>
+              <th scope="col">الحضور</th>
+              <th scope="col">المقاعد</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for group in capacity.groups %}
+              <tr>
+                <th scope="row">{{ group.row.name }}</th>
+                <td>{{ group.row.schedule_text }}</td>
+                <td>{{ group.row.mode|mode_ar }}</td>
+                <td>{{ seat_meter(group) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">المقاعد بتتقفل أول ما المجموعة تكتمل. الطلب بيحجز مقعد مؤقت لحد ما المركز يراجعه.</p>
+
+      <h2>الملخصات وروابط المحاضرات</h2>
+      <p class="muted">
+        المتدربين المعتمدين بيلاقوا ملخصات كل وحدة وروابط تسجيل اللقاءات في صفحة «متابعة طلبي».
+        {% if material_count %}متاح حاليًا {{ material_count }} ملف/رابط للمجموعات المسجلة.{% endif %}
+      </p>
+    </div>
+
+    <aside class="detail-side">
+      <div class="panel panel-sticky">
+        <p class="panel-label">رسوم الدورة</p>
+        <p class="price-lg">{{ course.fee_egp|money }} <small>ج.م</small></p>
+        <p class="muted small">الدفع داخل المركز بعد تأكيد المجموعة. النسخة التجريبية دي مش بتقبل دفع.</p>
+        <dl class="panel-facts">
+          <div><dt>البداية</dt><dd>{{ course.start_date|date_ar }}</dd></div>
+          <div><dt>المدة</dt><dd>{{ course.duration_weeks }} أسابيع</dd></div>
+          <div><dt>الساعات</dt><dd>{{ course.hours_total }} ساعة</dd></div>
+          <div><dt>المقاعد الفاضية</dt><dd>{{ capacity.open_left }} من {{ capacity.total }}</dd></div>
+        </dl>
+        {% if capacity.full %}
+          <p class="notice notice-warn">كل المجموعات مكتملة حاليًا. تابعنا لفتح مجموعة جديدة.</p>
+        {% else %}
+          <a class="btn btn-primary btn-block" href="{{ url_for('public.enrol', slug=course.slug) }}">سجّل طلبك</a>
+        {% endif %}
+        <a class="btn btn-ghost btn-block" href="{{ url_for('public.student_lookup') }}">عندي طلب بالفعل</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% if not capacity.full %}
+<div class="mobile-cta">
+  <div>
+    <span class="price">{{ course.fee_egp|money }} <small>ج.م</small></span>
+    <span class="small muted">{{ capacity.open_left }} مقعد متاح</span>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('public.enrol', slug=course.slug) }}">سجّل طلبك</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}طلب {{ request_row.reference }} — أكاديمية مِعيار{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="{{ url_for('public.index') }}">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span>متابعة الطلب</span>
+    </nav>
+    <h1>{{ request_row.course_title }}</h1>
+    <p class="muted">طلب رقم {{ request_row.reference }} · {{ request_row.full_name }}</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap detail-grid">
+    <div class="detail-main">
+      <div class="status-banner status-{{ request_row.status }}">
+        {% if request_row.status == 'new' %}
+          <strong>طلبك تحت المراجعة.</strong> فريق المركز هيتواصل معاك لتأكيد المجموعة.
+        {% elif request_row.status == 'contacted' %}
+          <strong>تم التواصل معاك.</strong> في انتظار تأكيد المجموعة النهائي.
+        {% elif request_row.status == 'approved' %}
+          <strong>تم اعتماد تسجيلك.</strong> المجموعة مؤكدة، والملخصات متاحة تحت.
+        {% else %}
+          <strong>الطلب مرفوض.</strong> تواصل مع المركز لمعرفة السبب أو اختيار دورة تانية.
+        {% endif %}
+      </div>
+
+      <h2>بيانات التسجيل</h2>
+      <dl class="summary-list">
+        <li><span>الدورة</span><strong>{{ request_row.course_title }}</strong></li>
+        <li><span>المجموعة</span><strong>{{ request_row.group_name or 'لسه ما اتحددتش' }}</strong></li>
+        <li><span>المواعيد</span><strong>{{ request_row.schedule_text or '—' }}</strong></li>
+        <li><span>نوع الحضور</span><strong>{{ (request_row.group_mode or request_row.mode)|mode_ar }}</strong></li>
+        <li><span>المستوى المقترح</span><strong>{{ request_row.placement_level }}</strong></li>
+        <li><span>البداية</span><strong>{{ request_row.start_date|date_ar }}</strong></li>
+      </dl>
+
+      <h2>الملخصات وروابط المحاضرات</h2>
+      {% if request_row.status != 'approved' %}
+        <p class="muted">الملخصات بتظهر بعد اعتماد التسجيل. لو محتاج حاجة دلوقتي، تواصل مع المركز.</p>
+      {% elif materials %}
+        <ul class="material-list">
+          {% for material in materials %}
+            <li>
+              <span class="material-kind">{{ 'ملف' if material.kind == 'file' else 'رابط' }}</span>
+              <span class="material-title">{{ material.title }}</span>
+              {% if material.kind == 'file' %}
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('public.student_material', material_id=material.id) }}">تحميل</a>
+              {% else %}
+                <a class="btn btn-ghost btn-sm" href="{{ material.url }}" rel="noopener noreferrer" target="_blank">فتح</a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">مفيش ملخصات مرفوعة للمجموعة دي لحد الآن.</p>
+      {% endif %}
+    </div>
+
+    <aside class="detail-side">
+      <div class="panel">
+        <p class="panel-label">حالة الطلب</p>
+        <p class="status-chip status-{{ request_row.status }}">{{ request_row.status|status_ar }}</p>
+        <p class="muted small">آخر تحديث: {{ request_row.reviewed_at|datetime_ar if request_row.reviewed_at else request_row.created_at|datetime_ar }}</p>
+        <hr>
+        <p class="muted small">للخروج من صفحة الطالب اضغط خروج، الصفحة بتفضل مفتوحة 45 دقيقة.</p>
+        <form method="post" action="{{ url_for('public.student_logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost btn-block" type="submit">خروج</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

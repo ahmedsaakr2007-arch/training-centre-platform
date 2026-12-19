@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'courses' %}
+
+{% block title %}كشف تسجيل {{ course.title }} — أكاديمية مِعيار{% endblock %}
+{% block heading %}كشف تسجيل {{ course.title }}{% endblock %}
+{% block subheading %}
+  <p class="admin-sub">{{ rows|length }} متدرب معتمد · {{ capacity.taken }} مقعد محجوز من {{ capacity.total }}</p>
+{% endblock %}
+
+{% block content %}
+
+<div class="toolbar">
+  <a class="btn btn-primary" href="{{ url_for('exports.enrolments_csv', course_id=course.id) }}">تصدير CSV</a>
+  <a class="btn btn-ghost" href="{{ url_for('admin.groups', course_id=course.id) }}">المجموعات</a>
+  <a class="btn btn-ghost" href="{{ url_for('admin.materials', course_id=course.id) }}">الملخصات</a>
+</div>
+<p class="hint">الملف بيتصدّر من الخادم بكشف الدورة دي بس، ومفتوح في Excel بالعربي من غير مشاكل ترميز.</p>
+
+<div class="table-wrap">
+  <table class="data-table admin-table responsive-table">
+    <thead>
+      <tr>
+        <th scope="col">كود الطلب</th>
+        <th scope="col">الاسم</th>
+        <th scope="col">الموبايل</th>
+        <th scope="col">المستوى</th>
+        <th scope="col">المجموعة</th>
+        <th scope="col">تاريخ التسجيل</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td data-label="كود الطلب"><code>{{ row.reference }}</code></td>
+          <th scope="row" data-label="الاسم">{{ row.full_name }}<span class="small muted block">{{ row.email or '—' }}</span></th>
+          <td data-label="الموبايل">{{ row.phone }}</td>
+          <td data-label="المستوى">{{ row.placement_level }}</td>
+          <td data-label="المجموعة">{{ row.group_name }}</td>
+          <td data-label="تاريخ التسجيل">{{ row.enrolled_at|datetime_ar }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted center">مفيش متدربين معتمدين في الدورة دي لسه.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

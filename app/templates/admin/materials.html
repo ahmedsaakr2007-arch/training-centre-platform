@@ -1,0 +1,90 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'courses' %}
+
+{% block title %}ملخصات {{ course.title }} — أكاديمية مِعيار{% endblock %}
+{% block heading %}ملخصات {{ course.title }}{% endblock %}
+{% block subheading %}<p class="admin-sub">الملخصات وروابط المحاضرات بتظهر للمتدربين المعتمدين بس.</p>{% endblock %}
+
+{% block content %}
+
+{% if error %}<div class="notice notice-error" role="alert">{{ error }}</div>{% endif %}
+
+<div class="review-grid">
+  <section class="panel">
+    <p class="panel-label">إضافة رابط محاضرة</p>
+    <form method="post" action="{{ url_for('admin.materials', course_id=course.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="link">
+      <div class="field">
+        <label for="link_title">العنوان</label>
+        <input id="link_title" name="title" type="text" maxlength="90" required>
+      </div>
+      <div class="field">
+        <label for="link_url">الرابط</label>
+        <input id="link_url" name="url" type="url" maxlength="500" placeholder="https://" required>
+        <p class="hint">https فقط.</p>
+      </div>
+      <button class="btn btn-primary" type="submit">إضافة الرابط</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <p class="panel-label">رفع ملخص</p>
+    <form method="post" action="{{ url_for('admin.materials', course_id=course.id) }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="file">
+      <div class="field">
+        <label for="file_title">العنوان</label>
+        <input id="file_title" name="title" type="text" maxlength="90" required>
+      </div>
+      <div class="field">
+        <label for="file">الملف</label>
+        <input id="file" name="file" type="file" accept=".pdf,.docx,.pptx,.txt,.md" required>
+        <p class="hint">PDF أو DOCX أو PPTX أو TXT · أقصى حجم 5 ميجابايت.</p>
+      </div>
+      <button class="btn btn-primary" type="submit">رفع الملف</button>
+    </form>
+  </section>
+</div>
+
+<section class="admin-section">
+  <div class="admin-section-head"><h2>الملخصات المضافة</h2></div>
+  <div class="table-wrap">
+    <table class="data-table admin-table responsive-table">
+      <thead>
+        <tr>
+          <th scope="col">النوع</th>
+          <th scope="col">العنوان</th>
+          <th scope="col">التفاصيل</th>
+          <th scope="col">تاريخ الإضافة</th>
+          <th scope="col"><span class="visually-hidden">إجراء</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for material in materials %}
+          <tr>
+            <td data-label="النوع"><span class="pill">{{ 'ملف' if material.kind == 'file' else 'رابط' }}</span></td>
+            <th scope="row" data-label="العنوان">{{ material.title }}</th>
+            <td data-label="التفاصيل">
+              {% if material.kind == 'file' %}
+                <span class="small muted">{{ material.file_name }} · {{ (material.byte_size / 1024)|round(0)|int }} كيلوبايت</span>
+              {% else %}
+                <span class="small muted">{{ material.url }}</span>
+              {% endif %}
+            </td>
+            <td data-label="تاريخ الإضافة">{{ material.created_at|since }}</td>
+            <td data-label="إجراء">
+              <form method="post" action="{{ url_for('admin.material_delete', course_id=course.id, material_id=material.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger-ghost btn-sm" type="submit">حذف</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="muted center">مفيش ملخصات لسه.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

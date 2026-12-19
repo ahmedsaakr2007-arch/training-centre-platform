@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}التسجيل في {{ course.title }} — أكاديمية مِعيار{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="{{ url_for('public.index') }}">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ url_for('public.courses') }}">الدورات</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ url_for('public.course_detail', slug=course.slug) }}">{{ course.title }}</a>
+      <span aria-hidden="true">/</span>
+      <span>التسجيل</span>
+    </nav>
+    <h1>طلب التسجيل</h1>
+    <p class="muted">املأ البيانات، جاوب على أسئلة تحديد المستوى، واختار المجموعة. المركز بيراجع الطلب ويأكد المقعد.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap enrol-grid">
+    <form class="form-card" method="post" action="{{ url_for('public.enrol', slug=course.slug) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      {% if errors %}
+        <div class="notice notice-error" role="alert">
+          <strong>راجع الحقول دي:</strong>
+          <ul>
+            {% for field, message in errors.items() %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <fieldset class="form-section">
+        <legend><span class="step-num">1</span> بياناتك</legend>
+        <div class="field">
+          <label for="full_name">الاسم الكامل</label>
+          <input id="full_name" name="full_name" type="text" value="{{ form.get('full_name', '') }}"
+                 maxlength="60" autocomplete="name" required aria-describedby="full_name_hint">
+          <p id="full_name_hint" class="hint">الاسم زي ما تحب يظهر في كشف المجموعة.</p>
+        </div>
+        <div class="field">
+          <label for="phone">رقم الموبايل</label>
+          <input id="phone" name="phone" type="tel" value="{{ form.get('phone', '') }}"
+                 maxlength="20" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+          <p class="hint">11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015. في النسخة التجريبية استخدم رقم وهمي.</p>
+        </div>
+        <div class="field">
+          <label for="email">البريد الإلكتروني <span class="muted small">(اختياري)</span></label>
+          <input id="email" name="email" type="email" value="{{ form.get('email', '') }}"
+                 maxlength="120" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="preferred_mode">نوع الحضور المفضل</label>
+          <select id="preferred_mode" name="preferred_mode" required>
+            <option value="onsite" {% if form.get('preferred_mode') == 'onsite' %}selected{% endif %}>حضوري في المركز</option>
+            <option value="online" {% if form.get('preferred_mode') == 'online' %}selected{% endif %}>أونلاين</option>
+            <option value="hybrid" {% if form.get('preferred_mode') == 'hybrid' %}selected{% endif %}>اللي متاح</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="level_choice">المستوى اللي تحسه فيك</label>
+          <select id="level_choice" name="level_choice" required>
+            {% for level in levels %}
+              <option value="{{ level }}" {% if form.get('level_choice') == level %}selected{% endif %}>{{ level }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend><span class="step-num">2</span> تحديد المستوى</legend>
+        <p class="hint">أربع أسئلة سريعة، المركز بيحسب منها المستوى المقترح ويراجعه معاك.</p>
+        {% for q in questions %}
+          <div class="q-block">
+            <p class="q-label">{{ loop.index }}. {{ q.label }}</p>
+            <div class="q-options">
+              {% for key, label, points in q.options %}
+                <label class="choice">
+                  <input type="radio" name="q_{{ q.key }}" value="{{ key }}" required
+                         {% if request.form.get('q_' ~ q.key) == key %}checked{% endif %}>
+                  <span>{{ label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend><span class="step-num">3</span> اختيار المجموعة</legend>
+        <p class="hint">المقاعد المتبقية محدّثة من الخادم. المجموعات المكتملة مش متاحة للاختيار.</p>
+        <div class="group-choices">
+          {% for group in capacity.groups %}
+            <label class="choice choice-group {% if group.full or not group.row.is_open %}is-disabled{% endif %}">
+              <input type="radio" name="group_id" value="{{ group.row.id }}"
+                     {% if group.full or not group.row.is_open %}disabled{% endif %}
+                     {% if form.get('group_id') == group.row.id %}checked{% endif %}>
+              <span class="choice-body">
+                <span class="choice-title">{{ group.row.name }}</span>
+                <span class="choice-meta">{{ group.row.schedule_text }} · {{ group.row.mode|mode_ar }}</span>
+                <span class="choice-seats">
+                  {% if not group.row.is_open %}مقفولة{% elif group.full %}اكتملت{% else %}فاضل {{ group.left }} مقعد{% endif %}
+                </span>
+              </span>
+            </label>
+          {% endfor %}
+          <label class="choice choice-group">
+            <input type="radio" name="group_id" value=""
+                   {% if not form.get('group_id') %}checked{% endif %}>
+            <span class="choice-body">
+              <span class="choice-title">رشّحوا لي مجموعة</span>
+              <span class="choice-meta">سيب الاختيار لفريق المركز حسب المستوى والمواعيد.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend><span class="step-num">4</span> ملاحظات وتأكيد</legend>
+        <div class="field">
+          <label for="notes">ملاحظات <span class="muted small">(اختياري)</span></label>
+          <textarea id="notes" name="notes" rows="3" maxlength="400"
+                    placeholder="مثلًا: أفضل المواعيد المسائية، أو محتاج ترشيح مستوى.">{{ form.get('notes', '') }}</textarea>
+        </div>
+        <label class="checkbox">
+          <input type="checkbox" name="consent" {% if request.form.get('consent') %}checked{% endif %} required>
+          <span>أوافق على استخدام بياناتي لمراجعة طلب التسجيل والتواصل معايا بخصوصه.</span>
+        </label>
+        {% if errors.get('consent') %}<p class="error-text">{{ errors.get('consent') }}</p>{% endif %}
+      </fieldset>
+
+      <div class="form-actions">
+        <button class="btn btn-primary btn-block" type="submit">إرسال الطلب</button>
+        <p class="hint center">مش هيتم أي دفع في النسخة دي. الطلب بيتراجع من فريق المركز الأول.</p>
+      </div>
+    </form>
+
+    <aside class="enrol-summary">
+      <div class="panel">
+        <p class="panel-label">ملخص الدورة</p>
+        <h2 class="panel-title">{{ course.title }}</h2>
+        <ul class="summary-list">
+          <li><span>المسار</span><strong>{{ course.category }}</strong></li>
+          <li><span>الحضور</span><strong>{{ course.mode|mode_ar }}</strong></li>
+          <li><span>المدة</span><strong>{{ course.duration_weeks }} أسابيع</strong></li>
+          <li><span>الساعات</span><strong>{{ course.hours_total }} ساعة</strong></li>
+          <li><span>البداية</span><strong>{{ course.start_date|date_ar }}</strong></li>
+          <li><span>الرسوم</span><strong>{{ course.fee_egp|money }} ج.م</strong></li>
+        </ul>
+        <p class="muted small">بعد الإرسال هتوصلك صفحة فيها رقم طلبك. احتفظ بيه لمتابعة الحالة.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

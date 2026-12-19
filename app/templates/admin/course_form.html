@@ -1,0 +1,159 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'courses' %}
+
+{% block title %}{{ 'دورة جديدة' if not course else 'تعديل دورة' }} — أكاديمية مِعيار{% endblock %}
+{% block heading %}{{ 'دورة جديدة' if not course else course.title }}{% endblock %}
+{% block subheading %}
+  <p class="admin-sub">{{ 'إنشاء دورة' if not course else 'تعديل بيانات الدورة والوحدات' }}</p>
+{% endblock %}
+
+{% block content %}
+
+{% if errors %}
+  <div class="notice notice-error" role="alert">
+    <ul>{% for message in errors %}<li>{{ message }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<form class="form-card form-grid" method="post"
+      action="{{ url_for('admin.course_new') if not course else url_for('admin.course_edit', course_id=course.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field span-2">
+    <label for="title">عنوان الدورة</label>
+    <input id="title" name="title" type="text" maxlength="90" value="{{ values.title or '' }}" required>
+  </div>
+  <div class="field">
+    <label for="slug">الرابط المختصر</label>
+    <input id="slug" name="slug" type="text" maxlength="60" value="{{ values.slug or '' }}" required>
+    <p class="hint">حروف إنجليزية وأرقام وشرطات فقط.</p>
+  </div>
+  <div class="field">
+    <label for="category">المسار</label>
+    <input id="category" name="category" type="text" maxlength="40" value="{{ values.category or '' }}" required>
+  </div>
+
+  <div class="field span-2">
+    <label for="summary">وصف قصير (يظهر في الكروت)</label>
+    <input id="summary" name="summary" type="text" maxlength="160" value="{{ values.summary or '' }}" required>
+  </div>
+  <div class="field span-2">
+    <label for="description">الوصف الكامل</label>
+    <textarea id="description" name="description" rows="5" maxlength="1200">{{ values.description or '' }}</textarea>
+  </div>
+
+  <div class="field">
+    <label for="mode">نوع الحضور</label>
+    <select id="mode" name="mode">
+      {% for mode in modes %}
+        <option value="{{ mode }}" {% if values.mode == mode %}selected{% endif %}>{{ mode|mode_ar }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="level">المستوى</label>
+    <select id="level" name="level">
+      {% for level in levels %}
+        <option value="{{ level }}" {% if values.level == level %}selected{% endif %}>{{ level }}</option>
+      {% endfor %}
+      <option value="تحديد مستوى" {% if values.level == 'تحديد مستوى' %}selected{% endif %}>تحديد مستوى</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="duration_weeks">عدد الأسابيع</label>
+    <input id="duration_weeks" name="duration_weeks" type="number" min="1" max="52" value="{{ values.duration_weeks or '' }}" required>
+  </div>
+  <div class="field">
+    <label for="hours_total">إجمالي الساعات</label>
+    <input id="hours_total" name="hours_total" type="number" min="1" max="600" value="{{ values.hours_total or '' }}" required>
+  </div>
+  <div class="field">
+    <label for="fee_egp">الرسوم (ج.م)</label>
+    <input id="fee_egp" name="fee_egp" type="number" min="0" max="1000000" value="{{ values.fee_egp if values.fee_egp is not none else '' }}" required>
+  </div>
+  <div class="field">
+    <label for="start_date">تاريخ البدء</label>
+    <input id="start_date" name="start_date" type="date" value="{{ values.start_date or '' }}" required>
+  </div>
+
+  <div class="field">
+    <label for="instructor_id">حساب المدرب</label>
+    <select id="instructor_id" name="instructor_id">
+      <option value="">بدون ربط</option>
+      {% for item in instructors %}
+        <option value="{{ item.id }}" {% if values.instructor_id == item.id %}selected{% endif %}>{{ item.full_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="instructor_name">اسم المدرب (كما يظهر للطلاب)</label>
+    <input id="instructor_name" name="instructor_name" type="text" maxlength="60" value="{{ values.instructor_name or '' }}" required>
+  </div>
+
+  <div class="field">
+    <label for="cover_image">صورة الغلاف</label>
+    <select id="cover_image" name="cover_image">
+      {% for image in images %}
+        <option value="{{ image }}" {% if values.cover_image == image %}selected{% endif %}>{{ image }}</option>
+      {% endfor %}
+    </select>
+    <p class="hint">الصور مرفوعة مع المستودع، مفيش روابط خارجية.</p>
+  </div>
+  <div class="field">
+    <label class="checkbox">
+      <input type="checkbox" name="is_published" {% if values.is_published %}checked{% endif %}>
+      <span>منشورة في الموقع</span>
+    </label>
+  </div>
+
+  <div class="form-actions span-2">
+    <button class="btn btn-primary" type="submit">حفظ</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.courses_list') }}">رجوع</a>
+  </div>
+</form>
+
+{% if course %}
+  <section class="admin-section">
+    <div class="admin-section-head"><h2>وحدات الدورة</h2></div>
+    <ol class="module-list">
+      {% for module in modules|default([]) %}
+        <li>
+          <div class="module-row">
+            <span class="module-num">{{ loop.index }}</span>
+            <div>
+              <p class="module-title">{{ module.title }}</p>
+              <p class="small muted">{{ module.hours }} ساعة · {{ module.topics }}</p>
+            </div>
+            <form method="post" action="{{ url_for('admin.module_delete', course_id=course.id, module_id=module.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-danger-ghost btn-sm" type="submit">حذف</button>
+            </form>
+          </div>
+        </li>
+      {% else %}
+        <li class="muted">مفيش وحدات مضافة.</li>
+      {% endfor %}
+    </ol>
+
+    <form class="form-card form-grid" method="post" action="{{ url_for('admin.module_add', course_id=course.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="module_title">عنوان الوحدة</label>
+        <input id="module_title" name="title" type="text" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="module_hours">الساعات</label>
+        <input id="module_hours" name="hours" type="number" min="1" max="120" value="6">
+      </div>
+      <div class="field span-2">
+        <label for="module_topics">المواضيع</label>
+        <input id="module_topics" name="topics" type="text" maxlength="300">
+      </div>
+      <div class="form-actions span-2">
+        <button class="btn btn-ghost" type="submit">إضافة وحدة</button>
+      </div>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

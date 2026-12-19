@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}متابعة الطلب — أكاديمية مِعيار{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap narrow">
+    <h1>متابعة الطلب</h1>
+    <p class="muted">اكتب رقم الطلب ورقم الموبايل اللي سجلت بيه، وهتشوف حالة الطلب والمجموعة والملخصات.</p>
+
+    {% if error %}
+      <div class="notice notice-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form class="form-card" method="post" action="{{ url_for('public.student_lookup') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="reference">رقم الطلب</label>
+        <input id="reference" name="reference" type="text" maxlength="20" placeholder="MR-XXXXXX"
+               value="{{ request.form.get('reference', '') }}" required>
+      </div>
+      <div class="field">
+        <label for="phone">رقم الموبايل</label>
+        <input id="phone" name="phone" type="tel" maxlength="20" placeholder="01xxxxxxxxx"
+               value="{{ request.form.get('phone', '') }}" required>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">اعرض حالة الطلب</button>
+    </form>
+
+    <p class="muted small center">النسخة التجريبية: استخدم رقم طلب من البيانات التجريبية بس.</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'courses' %}
+
+{% block title %}الدورات — أكاديمية مِعيار{% endblock %}
+{% block heading %}الدورات{% endblock %}
+{% block subheading %}<p class="admin-sub">الدورات المسموح لك بإدارتها فقط بتظهر هنا.</p>{% endblock %}
+
+{% block content %}
+
+{% if g.admin.role == 'admin' %}
+  <p><a class="btn btn-primary" href="{{ url_for('admin.course_new') }}">دورة جديدة</a></p>
+{% endif %}
+
+<div class="table-wrap">
+  <table class="data-table admin-table responsive-table">
+    <thead>
+      <tr>
+        <th scope="col">الدورة</th>
+        <th scope="col">البداية</th>
+        <th scope="col">الحضور</th>
+        <th scope="col">الرسوم</th>
+        <th scope="col">معتمدين</th>
+        <th scope="col">جديدة</th>
+        <th scope="col">منشورة</th>
+        <th scope="col"><span class="visually-hidden">إجراءات</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for course in courses %}
+        <tr>
+          <th scope="row" data-label="الدورة">
+            <a href="{{ url_for('admin.course_edit', course_id=course.id) }}">{{ course.title }}</a>
+            <span class="small muted block">{{ course.category }}</span>
+          </th>
+          <td data-label="البداية">{{ course.start_date|date_ar }}</td>
+          <td data-label="الحضور">{{ course.mode|mode_ar }}</td>
+          <td data-label="الرسوم">{{ course.fee_egp|money }} ج.م</td>
+          <td data-label="معتمدين">{{ course.enrolled }}</td>
+          <td data-label="جديدة">{% if course.new_count %}<span class="badge">{{ course.new_count }}</span>{% else %}—{% endif %}</td>
+          <td data-label="منشورة">{{ 'نعم' if course.is_published else 'لا' }}</td>
+          <td data-label="إجراءات">
+            <div class="row-actions">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.groups', course_id=course.id) }}">المجموعات</a>
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.enrolments', course_id=course.id) }}">الكشف</a>
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.materials', course_id=course.id) }}">الملخصات</a>
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('public.course_detail', slug=course.slug) }}">صفحة الدورة</a>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="muted center">مفيش دورات.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

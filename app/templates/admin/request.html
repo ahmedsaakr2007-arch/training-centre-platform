@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+{% set nav_active = 'requests' %}
+
+{% block title %}مراجعة طلب {{ request_row.reference }} — أكاديمية مِعيار{% endblock %}
+{% block heading %}مراجعة طلب {{ request_row.reference }}{% endblock %}
+{% block subheading %}
+  <p class="admin-sub">{{ request_row.course_title }} · وصل {{ request_row.created_at|since }}</p>
+{% endblock %}
+
+{% block content %}
+
+{% if error %}
+  <div class="notice notice-error" role="alert">{{ error }}</div>
+{% endif %}
+
+<div class="review-grid">
+  <section class="panel">
+    <p class="panel-label">بيانات المتقدم</p>
+    <h2 class="panel-title">{{ request_row.full_name }}</h2>
+    <dl class="summary-list">
+      <li><span>الموبايل</span><strong>{{ request_row.phone }}</strong></li>
+      <li><span>البريد</span><strong>{{ request_row.email or '—' }}</strong></li>
+      <li><span>المستوى المختار</span><strong>{{ request_row.level_choice }}</strong></li>
+      <li><span>المستوى المقترح</span><strong>{{ request_row.placement_level }} ({{ request_row.placement_score }} من 8)</strong></li>
+      <li><span>نوع الحضور</span><strong>{{ request_row.preferred_mode|mode_ar }}</strong></li>
+      <li><span>المجموعة المختارة</span><strong>{{ request_row.group_name or 'بدون اختيار' }}</strong></li>
+      <li><span>ملاحظات المتقدم</span><strong>{{ request_row.notes or '—' }}</strong></li>
+      <li><span>الحالة الحالية</span><strong><span class="status-chip status-{{ request_row.status }}">{{ request_row.status|status_ar }}</span></strong></li>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <p class="panel-label">قرار المراجعة</p>
+    {% if request_row.status == 'approved' %}
+      <p class="notice notice-ok">الطلب معتمد ومسجل في مجموعة {{ request_row.group_name }}. أي تغيير للمجموعة محتاج تعديل من كشف التسجيل.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('admin.request_detail', request_id=request_row.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="group_id">تعيين مجموعة</label>
+        <select id="group_id" name="group_id">
+          <option value="">— اختار مجموعة —</option>
+          {% for group in groups %}
+            <option value="{{ group.row.id }}"
+                    {% if request_row.group_id == group.row.id %}selected{% endif %}
+                    {% if group.full or not group.row.is_open %}disabled{% endif %}>
+              {{ group.row.name }} — {{ group.row.schedule_text }}
+              ({% if not group.row.is_open %}مقفولة{% elif group.full %}مكتملة{% else %}فاضل {{ group.left }}{% endif %})
+            </option>
+          {% endfor %}
+        </select>
+        <p class="hint">السعة بتتحقق من الخادم وقت الاعتماد، مش من الشاشة.</p>
+      </div>
+
+      <div class="field">
+        <label for="admin_note">ملاحظة داخلية</label>
+        <textarea id="admin_note" name="admin_note" rows="3" maxlength="300">{{ request_row.admin_note or '' }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" name="action" value="approve">اعتمد وسجّل في المجموعة</button>
+        <button class="btn btn-ghost" type="submit" name="action" value="contacted">تم التواصل</button>
+        <button class="btn btn-danger-ghost" type="submit" name="action" value="rejected">ارفض</button>
+      </div>
+    </form>
+
+    {% if request_row.reviewed_at %}
+      <p class="muted small">آخر مراجعة: {{ request_row.reviewed_at|datetime_ar }}</p>
+    {% endif %}
+  </section>
+</div>
+
+<p><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.requests_list', course=request_row.course_id) }}">رجوع لطلبات الدورة</a></p>
+{% endblock %}

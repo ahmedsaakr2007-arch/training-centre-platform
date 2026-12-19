@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import course_card %}
+
+{% block title %}الدورات المتاحة — أكاديمية مِعيار{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="{{ url_for('public.index') }}">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span>الدورات</span>
+    </nav>
+    <h1>الدورات المتاحة</h1>
+    <p class="muted">اختار المسار اللي يناسبك، وافتح صفحة الدورة تشوف الوحدات والمواعيد والمقاعد المتبقية.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <form class="filters" method="get" action="{{ url_for('public.courses') }}" role="search">
+      <div class="field">
+        <label for="q">ابحث</label>
+        <input id="q" name="q" type="search" value="{{ q }}" placeholder="اسم الدورة أو المجال" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="mode">نوع الحضور</label>
+        <select id="mode" name="mode">
+          <option value="">الكل</option>
+          <option value="online" {% if mode == 'online' %}selected{% endif %}>أونلاين</option>
+          <option value="onsite" {% if mode == 'onsite' %}selected{% endif %}>حضوري</option>
+          <option value="hybrid" {% if mode == 'hybrid' %}selected{% endif %}>أونلاين أو حضوري</option>
+        </select>
+      </div>
+      <div class="field field-actions">
+        <button class="btn btn-primary" type="submit">اعرض النتائج</button>
+        <a class="btn btn-ghost" href="{{ url_for('public.courses') }}">إلغاء الفلتر</a>
+      </div>
+    </form>
+
+    <div class="chip-row" role="group" aria-label="تصفية بالمسار">
+      <a class="chip {% if not category %}is-active{% endif %}" href="{{ url_for('public.courses', q=q, mode=mode) }}">الكل</a>
+      {% for item in categories %}
+        <a class="chip {% if category == item %}is-active{% endif %}"
+           href="{{ url_for('public.courses', q=q, mode=mode, category=item) }}">{{ item }}</a>
+      {% endfor %}
+    </div>
+
+    <p class="result-count muted small">عدد النتائج: {{ total }}</p>
+
+    {% if courses %}
+      <div class="card-grid">
+        {% for course in courses %}
+          {{ course_card(course) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>مفيش دورات مطابقة</h2>
+        <p class="muted">جرّب كلمة بحث أوسع أو شيل فلتر المسار.</p>
+        <a class="btn btn-ghost" href="{{ url_for('public.courses') }}">اعرض كل الدورات</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

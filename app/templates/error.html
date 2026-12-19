@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — أكاديمية مِعيار{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap narrow center-text">
+    <p class="error-code">{{ code }}</p>
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ body }}</p>
+    <p class="center"><a class="btn btn-primary" href="{{ url_for('public.index') }}">رجوع للرئيسية</a></p>
+  </div>
+</section>
+{% endblock %}

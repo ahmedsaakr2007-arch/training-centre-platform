@@ -1,0 +1,194 @@
+"""Sessions, CSRF, rate limiting and response hardening.
+
+The browser is never trusted: every check here runs on the server for every
+request, and the templates only reflect the outcome.
+"""
+
+import hashlib
+import hmac
+import secrets
+import time
+from functools import wraps
+
+from flask import abort, current_app, flash, g, redirect, request, session, url_for
+
+from .db import get_db
+
+
+# --------------------------------------------------------------------------
+# small helpers
+# --------------------------------------------------------------------------
+
+def hash_ip(ip: str) -> str:
+    """Store a short, non-reversible fingerprint instead of the raw address."""
+    salt = current_app.config["SECRET_KEY"][:16]
+    return hashlib.sha256(f"{salt}|{ip}".encode("utf-8")).hexdigest()[:16]
+
+
+def client_ip() -> str:
+    # The app is meant to run behind one reverse proxy; trust one forwarded hop.
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.remote_addr or "0.0.0.0"
+
+
+def rate_limit(bucket: str, limit: int, window: int) -> bool:
+    """Record one event and return False when the limit is already used up."""
+    db = get_db()
+    now = time.time()
+    db.execute("DELETE FROM rate_events WHERE ts < ?", (now - max(window, 3600) * 2,))
+    row = db.execute(
+        "SELECT COUNT(*) AS c FROM rate_events WHERE bucket = ? AND ts > ?",
+        (bucket, now - window),
+    ).fetchone()
+    if row["c"] >= limit:
+        return False
+    db.execute("INSERT INTO rate_events (bucket, ts) VALUES (?, ?)", (bucket, now))
+    return True
+
+
+def rate_clear(bucket: str) -> None:
+    """Drop the history for a bucket (used after a successful sign-in)."""
+    get_db().execute("DELETE FROM rate_events WHERE bucket = ?", (bucket,))
+
+
+def audit(action: str, target: str = "", detail: str = "") -> None:
+    actor = g.get("admin")["username"] if g.get("admin") else "public"
+    get_db().execute(
+        "INSERT INTO audit_log (actor, action, target, detail, ip_hash) VALUES (?, ?, ?, ?, ?)",
+        (actor, action, target, detail, hash_ip(client_ip())),
+    )
+
+
+# --------------------------------------------------------------------------
+# CSRF
+# --------------------------------------------------------------------------
+
+def csrf_token() -> str:
+    token = session.get("csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf"] = token
+    return token
+
+
+def _check_csrf() -> None:
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        sent = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
+        stored = session.get("csrf", "")
+        if not stored or not sent or not hmac.compare_digest(str(sent), str(stored)):
+            abort(400)
+
+
+# --------------------------------------------------------------------------
+# session lifetime + current admin
+# --------------------------------------------------------------------------
+
+def _load_admin() -> None:
+    g.admin = None
+    admin_id = session.get("admin_id")
+    if not admin_id:
+        return
+    row = get_db().execute(
+        "SELECT id, username, full_name, role FROM admins WHERE id = ?", (admin_id,)
+    ).fetchone()
+    if row is None:
+        session.clear()
+        return
+    g.admin = row
+
+
+def _enforce_session() -> None:
+    if not session.get("admin_id"):
+        return
+    now = time.time()
+    issued = session.get("issued_at", 0)
+    seen = session.get("seen_at", 0)
+    absolute = current_app.config["PERMANENT_SESSION_LIFETIME"]
+    idle = current_app.config["IDLE_TIMEOUT"]
+    if now - issued > absolute or now - seen > idle:
+        session.clear()
+        flash("انتهت الجلسة. سجّل الدخول من جديد.", "warning")
+        return redirect(url_for("auth.login"))
+    session["seen_at"] = now
+
+
+def student_session_valid() -> bool:
+    """A looked-up student keeps a short server-side session of their own."""
+    stamp = session.get("student_at", 0)
+    return bool(session.get("student_ref")) and (time.time() - stamp) < current_app.config["STUDENT_SESSION_TIMEOUT"]
+
+
+# --------------------------------------------------------------------------
+# access control
+# --------------------------------------------------------------------------
+
+def admin_required(*roles):
+    allowed = roles or ("admin", "instructor")
+
+    def decorator(view):
+        @wraps(view)
+        def wrapper(*args, **kwargs):
+            if g.get("admin") is None:
+                if request.method == "GET":
+                    return redirect(url_for("auth.login", next=request.path))
+                abort(401)
+            if g.admin["role"] not in allowed:
+                abort(403)
+            return view(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+def course_scope() -> tuple:
+    """Return (sql_fragment, params) limiting courses to what this admin may see.
+
+    Admins see everything; an instructor sees only the courses assigned to them.
+    """
+    if g.admin["role"] == "admin":
+        return "1 = 1", ()
+    return "c.instructor_id = ?", (g.admin["id"],)
+
+
+def assert_course_access(course):
+    """403 when an instructor reaches for a course that is not theirs."""
+    if g.admin["role"] == "admin":
+        return
+    if course is None or course["instructor_id"] != g.admin["id"]:
+        abort(403)
+
+
+# --------------------------------------------------------------------------
+# wiring
+# --------------------------------------------------------------------------
+
+def _set_headers(response):
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+        "font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; "
+        "base-uri 'none'; object-src 'none'",
+    )
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), camera=(), microphone=()")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    if request.is_secure:
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+        )
+    if request.path.startswith("/admin") or request.path.startswith("/student"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def init_security(app) -> None:
+    app.before_request(_load_admin)
+    app.before_request(_enforce_session)
+    app.before_request(_check_csrf)
+    app.after_request(_set_headers)
+    app.jinja_env.globals["csrf_token"] = csrf_token

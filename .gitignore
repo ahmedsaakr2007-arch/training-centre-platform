@@ -1,0 +1,15 @@
+# Secrets and local state - never committed
+.env
+instance/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+.DS_Store
