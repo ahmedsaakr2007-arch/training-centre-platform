@@ -1045,7 +1045,9 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   .responsive-table tr {
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    margin: 0.6rem;
+    /* vertical only: a horizontal margin on a 100%-wide table row added 10px of
+       scroll width to the wrapper, with nothing clipped. Recorded, now gone. */
+    margin: 0.6rem 0;
     padding: 0.35rem 0.75rem;
     background: var(--surface);
   }
