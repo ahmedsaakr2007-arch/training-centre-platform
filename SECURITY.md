@@ -56,6 +56,12 @@ Scope: the whole app as delivered. Nothing is deployed; no real data exists in t
 - Login rotates the session (no session fixation) and uses a dummy hash for unknown users (no timing oracle).
 - Generic login error message; audit log for logins, reviews, exports, uploads, course edits.
 - IP addresses are stored as short salted hashes, not raw.
+- Client identity comes from the socket unless a proxy boundary is configured
+  (`TRUST_PROXY`/`PROXY_HOPS`), and then only from the rightmost untrusted hop; a forged
+  `X-Forwarded-For` changes nothing when the boundary is off. HSTS is sent only over TLS.
+  Verified by `test_forwarded_for_is_ignored_without_a_proxy_boundary`,
+  `test_forwarded_for_is_honoured_only_with_the_proxy_configured`,
+  `test_hsts_requires_the_proxy_boundary_and_https` and `test_hsts_absent_without_proxy_or_tls`.
 - Phone numbers are masked in every list and in the CSV export (`019****0001`) via `MASK_PHONES`
   (on by default in this demo build; `MASK_PHONES=0` for real use). Validation is unchanged.
 - Fonts ship with their licence: `app/static/fonts/OFL.txt` and `NOTICE.txt`, asserted by a test.

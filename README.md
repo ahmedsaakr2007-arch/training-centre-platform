@@ -32,6 +32,41 @@ pip install gunicorn && gunicorn -w 2 -b 127.0.0.1:8000 wsgi:app
 
 مع nginx/Apache في الأمام مع HTTPS، و`SESSION_COOKIE_SECURE=1` (الافتراضي في production).
 
+### الوكيل العكسي و HTTPS (الجزء اللي بيتغلط فيه اللي بينشر)
+
+| المتغير | بيعمل إيه | متحطّهوش إمتى |
+|---|---|---|
+| `TRUST_PROXY` | يخلّي التطبيق يثق في `X-Forwarded-For` / `X-Forwarded-Proto` / `X-Forwarded-Host` ويستخدمها في تحديد العميل وفي بناء الروابط | **سايبه مقفول (0) لو التطبيق مكشوف على النت مباشرة.** تشغيله قدام بورت مفتوح معناه إن أي حد يبعت الهيدر ويختار العنوان اللي بيتحسب عليه حد المعدل وسجل النشاط |
+| `PROXY_HOPS` | عدد الوكلاء بتوعك اللي في الأمام (1 لـ nginx واحد أو Render/Railway، 2 لو سلسلة) | متحطّهوش أكبر من العدد الحقيقي: القيمة الزايدة بتخلّي التطبيق يثق في هوب جاي من العميل |
+| `BASE_URL` | الأصل العام بـ https، بيتستخدم في أي رابط مطلق (`https://training.example.com` بدون `/` في الآخر) | متسيبوش على دومين تجريبي وقت النشر |
+
+**القاعدة:** الثقة في الهيدرز مسموحة بس لو الوكيل بتاعك **بيكتب فوق** الهيدرز الجاية من العميل
+(nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` و`X-Forwarded-Proto $scheme;`).
+لو الوكيل بيمرّر هيدر العميل زي ما هو، سيب `TRUST_PROXY=0`.
+
+**التحقق بعد النشر — خطوتين تتشغّلوا من أي تيرمنال:**
+
+1. **HSTS بيظهر على TLS بس:**
+   ```bash
+   curl -sI https://training.example.com/ | grep -i strict-transport-security
+   # لازم يطبع: strict-transport-security: max-age=31536000; includeSubDomains
+   curl -sI http://training.example.com/ | grep -i strict-transport-security
+   # لازم ما يطبعش حاجة (أو يرجع redirect لـ https)
+   ```
+2. **حد المعدل بيتحسب على العميل الحقيقي مش على الوكيل:**
+   - افتح الموقع من جهازين مختلفين (شبكة مختلفة)، واعمل دخول غلط مرة من كل جهاز، وبعدين:
+     ```bash
+     sqlite3 /var/lib/training-centre/app.db "select ip_hash, ts from audit_log order by id desc limit 5;"
+     ```
+     لازم تشوف **هاشين مختلفين** لجهازين مختلفين. لو كل الصفوف نفس الهاش، يبقى `TRUST_PROXY` مقفول
+     أو `PROXY_HOPS` غلط، والعدّاد كله بيتحسب على عنوان الوكيل.
+   - تأكيد إن الهيدر المزوّر مش بيأثر: من جهاز واحد نفّذ
+     ```bash
+     curl -s -o /dev/null -H "X-Forwarded-For: 203.0.113.9" https://training.example.com/admin/login
+     sqlite3 /var/lib/training-centre/app.db "select count(distinct ip_hash) from audit_log;"
+     ```
+     عدد الهاشات ما يزيدش بسبب الهيدر ده. لو زاد، الثقة في الهيدرز مفتوحة على العميل.
+
 ### الجلسات (الأرقام بالظبط زي ما هي في الكود)
 
 | مين | نوع المهلة | القيمة الافتراضية | متغير البيئة |
@@ -62,7 +97,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-91 دالة اختبار (101 حالة عند التشغيل، لأن بعضها متكرر بمعاملات): الصفحات العامة، قواعد التسجيل والسعة،
+91 دالة اختبار (103 حالة عند التشغيل، لأن بعضها متكرر بمعاملات): الصفحات العامة، قواعد التسجيل والسعة،
 صلاحيات لوحة الإدارة، عزل التصدير، رؤوس الأمان، حدود المعدل، رفع الملفات، بوابة الطالب،
 وصحة العرض (السعة، الأرقام المقنّعة، بيانات العرض، ترخيص الخط).
 
@@ -140,7 +175,7 @@ app/
   seed.py          بيانات عرض وهمية
   templates/       Jinja (RTL)
   static/          CSS/JS/خطوط/صور (كلها داخل المستودع)
-tests/             91 دالة اختبار (101 حالة)
+tests/             91 دالة اختبار (103 حالة)
 scripts/           سكربت اللقطات
 ```
 
