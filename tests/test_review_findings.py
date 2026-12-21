@@ -377,24 +377,22 @@ def _enrol(client, slug="fullstack-web", phone="01000000999"):
     return response.headers["Location"]
 
 
-def test_confirmation_is_a_receipt_for_a_stranger(app):
-    """The URL alone must reveal nothing personal - it can be forwarded or screenshotted."""
+def test_confirmation_exists_only_in_the_browser_that_submitted_it(app):
+    """A demo submission is never stored, so a forwarded receipt URL reveals nothing at all."""
     enroller = app.test_client()
     location = _enrol(enroller)
 
     conn = _db(app)
-    row = conn.execute("SELECT * FROM requests WHERE phone = '01000000999'").fetchone()
+    stored = conn.execute("SELECT * FROM requests WHERE phone = '01000000999'").fetchone()
     conn.close()
+    assert stored is None, "the demo build must not store a visitor's request"
 
     stranger = app.test_client()  # no session, no receipt
     response = stranger.get(location)
-    assert response.headers.get("Cache-Control") == "no-store"
+    assert response.status_code == 404
     html = response.get_data(as_text=True)
-    assert row["reference"] in html
-    for secret in (row["full_name"], row["phone"], row["email"], row["placement_level"],
-                   "مجموعة الأحد والثلاثاء", "طلب جديد", "معتمد", "مرفوض"):
+    for secret in ("سلمى عبد الله", "01000000999", "student99@example.com"):
         assert secret not in html, f"receipt leaked {secret!r}"
-    assert "status-chip" not in html, "the receipt must not render a status chip"
 
 
 def test_the_enrolling_session_sees_its_own_details(app):
@@ -407,26 +405,32 @@ def test_the_enrolling_session_sees_its_own_details(app):
     assert "طلب جديد" in html
 
 
-def test_reference_plus_phone_returns_the_details(app):
-    enroller = app.test_client()
-    location = _enrol(enroller)
-    reference = location.rsplit("/", 1)[-1]
+def test_reference_plus_phone_returns_the_details_for_seeded_requests_only(app):
+    """The lookup is unchanged, but it can only find what the seed put there."""
+    conn = _db(app)
+    seeded = conn.execute("SELECT reference, phone FROM requests ORDER BY id LIMIT 1").fetchone()
+    conn.close()
 
     stranger = app.test_client()
     token = csrf_from(stranger.get("/student"))
     ok = stranger.post(
-        "/student", data={"reference": reference, "phone": "01000000999", "csrf_token": token}
+        "/student", data={"reference": seeded["reference"], "phone": seeded["phone"], "csrf_token": token}
     )
     assert ok.status_code == 302
-    html = stranger.get("/student/home").get_data(as_text=True)
-    assert "سلمى عبد الله" in html
 
     other = app.test_client()
     token = csrf_from(other.get("/student"))
     bad = other.post(
-        "/student", data={"reference": reference, "phone": "01000000998", "csrf_token": token}
+        "/student", data={"reference": seeded["reference"], "phone": "01000000998", "csrf_token": token}
     )
     assert bad.status_code == 404
+
+    demo = app.test_client()
+    location = _enrol(demo)
+    token = csrf_from(demo.get("/student"))
+    demo_ref = location.rsplit("/", 1)[-1]
+    gone = demo.post("/student", data={"reference": demo_ref, "phone": "01000000999", "csrf_token": token})
+    assert gone.status_code == 404, "a demo submission must not be findable in the lookup"
 
 
 def test_lookup_stays_rate_limited(client, app):

@@ -17,8 +17,8 @@ from flask import (
 )
 
 from .db import query_all, query_one
-from .security import client_ip, hash_ip, rate_limit, student_session_valid
-from .services import EnrolError, course_capacity, create_request, groups_with_seats
+from .security import client_ip, rate_limit, student_session_valid
+from .services import course_capacity, groups_with_seats, reference_code
 from .validators import (
     LEVELS,
     MODES,
@@ -204,16 +204,26 @@ def enrol(slug):
                 "notes": notes,
                 "group_id": group_id,
             }
-            try:
-                reference = create_request(course, payload, hash_ip(ip))
-            except EnrolError as exc:
-                errors["form"] = str(exc)
-            else:
-                # The browser that just enrolled gets a short-lived receipt session
-                # so it can see its own details. The URL alone shows nothing personal.
-                session["receipt_reference"] = reference
-                session["receipt_at"] = time.time()
-                return redirect(url_for("public.enrol_done", reference=reference))
+            # Demo build: the request is validated and scored here, then thrown away.
+            # Nothing a visitor types is written to the database, so the admin queue
+            # only ever holds the seeded demo rows. The receipt lives in this browser
+            # session for RECEIPT_TTL and disappears with it.
+            reference = reference_code()
+            session["receipt_reference"] = reference
+            session["receipt_at"] = time.time()
+            session["receipt_data"] = {
+                "reference": reference,
+                "course_title": course["title"],
+                "full_name": full_name,
+                "placement_level": level,
+                "placement_score": score,
+                "group_name": next(
+                    (g["row"]["name"] for g in capacity["groups"] if g["row"]["id"] == group_id),
+                    None,
+                ),
+                "status": "new",
+            }
+            return redirect(url_for("public.enrol_done", reference=reference))
 
         return (
             render_template(
@@ -261,13 +271,24 @@ def enrol_done(reference):
            WHERE r.reference = ?""",
         (ref,),
     )
-    if row is None:
-        abort(404)
-
     receipt_fresh = (
         session.get("receipt_reference") == ref
         and (time.time() - session.get("receipt_at", 0)) < RECEIPT_TTL
     )
+    if row is None:
+        # A demo submission: nothing was stored, so the only copy is the receipt in
+        # the session that submitted it. Any other browser gets a plain 404.
+        data = session.get("receipt_data") or {}
+        if not receipt_fresh or data.get("reference") != ref:
+            abort(404)
+        return render_template(
+            "enrol_done.html",
+            reference=ref,
+            course_title=data["course_title"],
+            request_row=data,
+            detailed=True,
+        )
+
     return render_template(
         "enrol_done.html",
         reference=row["reference"],

@@ -34,17 +34,19 @@ def _rows(app, sql, params=()):
     return rows
 
 
-def test_valid_request_is_stored(client, app):
+def test_valid_request_is_not_stored(client, app):
+    """A public demo keeps nothing: the visitor gets a receipt, the database stays clean."""
     response = _post(client, "fullstack-web")
     assert response.status_code == 302
     assert "/enrol/done/MR-" in response.headers["Location"]
-    rows = _rows(app, "SELECT * FROM requests WHERE phone = '01000000999'")
-    assert len(rows) == 1
-    assert rows[0]["status"] == "new"
+    assert _rows(app, "SELECT * FROM requests WHERE phone = '01000000999'") == []
+    receipt = client.get(response.headers["Location"])
+    assert receipt.status_code == 200
+    assert "MR-" in receipt.get_data(as_text=True)
 
 
 def test_placement_level_is_computed_server_side(client, app):
-    _post(
+    location = _post(
         client,
         "data-analysis-python",
         q_experience="worked",
@@ -53,16 +55,15 @@ def test_placement_level_is_computed_server_side(client, app):
         q_goal="grow",
         placement_score="0",
         placement_level="مبتدئ",
-    )
-    row = _rows(app, "SELECT * FROM requests WHERE phone = '01000000999'")[0]
-    assert row["placement_score"] == 8
-    assert row["placement_level"] == "متقدم"
+    ).headers["Location"]
+    html = client.get(location).get_data(as_text=True)
+    assert "متقدم" in html, "the server-side score must still show on the receipt"
+    assert _rows(app, "SELECT * FROM requests WHERE phone = '01000000999'") == []
 
 
 def test_low_answers_give_beginner_level(client, app):
-    _post(client, "digital-marketing")
-    row = _rows(app, "SELECT * FROM requests WHERE phone = '01000000999'")[0]
-    assert row["placement_level"] == "مبتدئ"
+    location = _post(client, "digital-marketing").headers["Location"]
+    assert "مبتدئ" in client.get(location).get_data(as_text=True)
 
 
 def test_invalid_phone_rejected(client, app):
@@ -126,12 +127,13 @@ def test_closed_group_rejected(client, app):
     assert response.status_code == 400
 
 
-def test_duplicate_request_for_same_course_rejected(client, app):
-    assert _post(client, "spoken-english").status_code == 302
+def test_a_second_submission_is_not_a_duplicate_because_nothing_is_saved(client, app):
+    """The duplicate rule protects stored rows; with no rows there is nothing to duplicate."""
+    first = _post(client, "spoken-english")
     second = _post(client, "spoken-english")
-    assert second.status_code == 400
-    assert "مسجّل بالفعل" in second.get_data(as_text=True)
-    assert len(_rows(app, "SELECT * FROM requests WHERE phone = '01000000999'")) == 1
+    assert first.status_code == 302 and second.status_code == 302
+    assert first.headers["Location"] != second.headers["Location"]
+    assert _rows(app, "SELECT * FROM requests WHERE phone = '01000000999'") == []
 
 
 def test_enrolment_is_rate_limited(client, app):
@@ -139,8 +141,8 @@ def test_enrolment_is_rate_limited(client, app):
     assert _post(client, "fullstack-web", phone="01000000881").status_code == 302
     assert _post(client, "graphic-design", phone="01000000882").status_code == 302
     blocked = _post(client, "spoken-english", phone="01000000883")
-    assert blocked.status_code == 302
-    assert _rows(app, "SELECT * FROM requests WHERE phone = '01000000883'") == []
+    assert blocked.status_code == 302  # bounced back to the form with a flash
+    assert "بعتّ طلبات كتير" in client.get("/courses/spoken-english/enrol").get_data(as_text=True)
 
 
 def test_csrf_token_required(client):
