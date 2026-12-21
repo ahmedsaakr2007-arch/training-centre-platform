@@ -62,3 +62,15 @@ def test_unknown_course_404(client):
 
 def test_healthz(client):
     assert client.get("/healthz").data == b"ok"
+
+
+def test_nothing_repeats_on_the_home_page(client):
+    """A standing rule: no image, no visual block, appears twice on one page."""
+    import re as _re
+
+    html = client.get("/").get_data(as_text=True)
+    srcs = _re.findall(r'<img[^>]+src="([^"]+)"', html)
+    assert srcs, "the home page should show photographs"
+    assert len(srcs) == len(set(srcs)), f"a photograph repeats: {srcs}"
+    # the hero used to repeat the four numbers that the strip below already shows
+    assert "stat-row" not in html

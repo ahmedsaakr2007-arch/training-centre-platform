@@ -15,11 +15,6 @@
         <a class="btn btn-primary" href="{{ url_for('public.courses') }}">استعرض الدورات المتاحة</a>
         <a class="btn btn-ghost" href="#how">إزاي التسجيل بيمشي؟</a>
       </div>
-      <dl class="stat-row">
-        <div><dt>دورات مفتوحة</dt><dd>{{ stats.courses }}</dd></div>
-        <div><dt>مسارات</dt><dd>{{ stats.tracks }}</dd></div>
-        <div><dt>مجموعات</dt><dd>{{ stats.groups }}</dd></div>
-      </dl>
     </div>
     <div class="hero-visual">
       <img src="{{ url_for('static', filename='img/hero-training.webp') }}" alt="جلسة تدريب داخل قاعة" width="1200" height="675">
