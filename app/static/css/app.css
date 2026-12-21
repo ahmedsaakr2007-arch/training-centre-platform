@@ -1220,8 +1220,9 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
     background: #0b0b0b;
     color: #ffffff;
     padding: 1.2rem 1rem;
-    transform: translateX(-100%);
-    transition: transform 0.5s ease, visibility 0.5s ease;
+    transform: translateY(10px);
+    opacity: 0;
+    transition: transform 0.35s ease, opacity 0.3s ease, visibility 0.35s ease;
     display: flex;
     visibility: hidden;
     flex-direction: column;
@@ -1230,7 +1231,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
     overflow-y: auto;
     border-top: 0;
   }
-  .site-nav.is-open { display: flex; transform: translateX(0); visibility: visible; }
+  .site-nav.is-open { display: flex; transform: none; opacity: 1; visibility: visible; }
   .site-nav a { color: #ffffff; padding: 0.75rem 0.6rem; font-size: 1.02rem; }
   .site-nav a:hover { background: #1d1d1d; }
   .drawer-close {
@@ -1324,6 +1325,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   transform: scale(1.06);
 }
 
+.hero-visual { overflow: hidden; }
 .hero-visual img { will-change: transform; }
 
 /* drawer rows arrive in order when it opens (phone drawer only, never the desktop menu) */
@@ -1332,7 +1334,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .site-nav.has-stagger .drawer-account,
 .site-nav.has-stagger .drawer-signout {
   opacity: 0;
-  transform: translateX(-14px);
+  transform: translateY(10px);
   transition: opacity 0.3s ease, transform 0.35s ease;
 }
 .site-nav.is-open.has-stagger a,
@@ -1392,7 +1394,8 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
    exactly as they were, and everything here is dropped for reduced motion. */
 .course-card { position: relative; transform-style: preserve-3d; }
 .course-card.has-pointer {
-  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
+  /* lift only: no rotation anywhere, per his rule */
+  transform: translateY(-4px);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .course-card.has-pointer::after {
