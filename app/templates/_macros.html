@@ -3,7 +3,6 @@
   <a class="course-card-media" href="{{ url_for('public.course_detail', slug=course.slug) }}" tabindex="-1" aria-hidden="true">
     <img src="{{ url_for('static', filename='img/' ~ course.cover_image) }}" alt="" width="1200" height="675" loading="lazy">
   </a>
-  <a class="card-action" data-card-action href="{{ url_for('public.course_detail', slug=course.slug) }}">اعرف أكتر</a>
   <div class="course-card-body">
     <div class="card-topline">
       <span class="eyebrow">{{ course.category }}</span>
@@ -23,6 +22,7 @@
     <div class="course-card-foot">
       <span class="price"><bdi dir="ltr">{{ course.fee_egp|money }} <small>ج.م</small></bdi></span>
       <a class="btn btn-primary btn-sm" href="{{ url_for('public.course_detail', slug=course.slug) }}">احجز مكانك</a>
+      <a class="card-action" data-card-action href="{{ url_for('public.course_detail', slug=course.slug) }}">اعرف أكتر</a>
     </div>
   </div>
 </article>
