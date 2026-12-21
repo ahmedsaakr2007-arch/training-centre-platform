@@ -38,7 +38,7 @@ COURSES = [
         "level": "مبتدئ",
         "instructor": "hoda",
         "instructor_name": "مدربة 1",
-        "cover_image": "course-it.webp",
+        "cover_image": "course-fullstack-web.webp",
         "modules": [
             ("أساسيات الويب", 8, "HTML، CSS، التصميم المتجاوب، أدوات المتصفح"),
             ("JavaScript العملي", 12, "DOM، الأحداث، الطلبات، تخزين المتصفح"),
@@ -69,7 +69,7 @@ COURSES = [
         "level": "متوسط",
         "instructor": "hoda",
         "instructor_name": "مدربة 1",
-        "cover_image": "hero-training.webp",
+        "cover_image": "course-data-analysis-python.webp",
         "modules": [
             ("Python للتحليل", 10, "المتغيرات، القوائم، الدوال، المكتبات"),
             ("تنظيف البيانات", 12, "القيم الناقصة، التكرار، الأنواع، الدمج"),
@@ -97,7 +97,7 @@ COURSES = [
         "level": "مبتدئ",
         "instructor": "salma",
         "instructor_name": "مدربة 2",
-        "cover_image": "course-marketing.webp",
+        "cover_image": "course-digital-marketing.webp",
         "modules": [
             ("العميل والرسالة", 8, "تحديد الجمهور، عرض القيمة، نبرة الكلام"),
             ("المحتوى", 10, "تقويم محتوى، كتابة منشورات، صور بسيطة"),
@@ -127,7 +127,7 @@ COURSES = [
         "level": "مبتدئ",
         "instructor": "youssef",
         "instructor_name": "مدرب 1",
-        "cover_image": "course-design.webp",
+        "cover_image": "course-graphic-design.webp",
         "modules": [
             ("أساسيات التصميم", 10, "التكوين، المسافات، اللون، الخط"),
             ("أدوات العمل", 10, "برنامج التصميم، الطبقات، التصدير"),
@@ -156,7 +156,7 @@ COURSES = [
         "level": "تحديد مستوى",
         "instructor": "youssef",
         "instructor_name": "مدرب 1",
-        "cover_image": "course-language.webp",
+        "cover_image": "course-spoken-english.webp",
         "modules": [
             ("التعريف بنفسك", 8, "تقديم النفس، الأسئلة البسيطة، النطق"),
             ("مواقف يومية", 10, "مطعم، سفر، مكالمات، طلبات"),
@@ -185,7 +185,7 @@ COURSES = [
         "level": "متوسط",
         "instructor": "salma",
         "instructor_name": "مدربة 2",
-        "cover_image": "course-management.webp",
+        "cover_image": "course-project-management.webp",
         "modules": [
             ("تحديد النطاق", 10, "الأهداف، المخرجات، حدود المشروع"),
             ("الجدول الزمني", 12, "المهام، التقديرات، المسار الحرج"),
@@ -214,7 +214,7 @@ COURSES = [
         "level": "مبتدئ",
         "instructor": "youssef",
         "instructor_name": "مدرب 1",
-        "cover_image": "course-design.webp",
+        "cover_image": "course-ux-foundations.webp",
         "modules": [
             ("فهم المستخدم", 8, "مقابلات قصيرة، ملاحظة، كتابة المشكلة"),
             ("تنظيم المحتوى", 8, "خرائط رحلة، ترتيب الشاشات، تسمية العناصر"),
@@ -242,7 +242,7 @@ COURSES = [
         "level": "متوسط",
         "instructor": "youssef",
         "instructor_name": "مدرب 1",
-        "cover_image": "course-design.webp",
+        "cover_image": "course-figma-prototyping.webp",
         "modules": [
             ("أساسيات Figma", 8, "الإطارات، الشبكات، الأنماط، التصدير"),
             ("المكوّنات", 10, "المكوّنات، المتغيرات، الحالات"),
@@ -271,7 +271,7 @@ COURSES = [
         "level": "متوسط",
         "instructor": "salma",
         "instructor_name": "مدربة 2",
-        "cover_image": "course-design.webp",
+        "cover_image": "course-ux-portfolio.webp",
         "modules": [
             ("اختيار المشروع", 6, "معايير الاختيار، حجم المشروع، القصة"),
             ("كتابة دراسة الحالة", 10, "المشكلة، القرار، النتيجة، الأرقام"),
@@ -300,7 +300,7 @@ COURSES = [
         "level": "متوسط",
         "instructor": "hoda",
         "instructor_name": "مدربة 1",
-        "cover_image": "course-it.webp",
+        "cover_image": "course-sql-databases.webp",
         "modules": [
             ("الجداول والعلاقات", 8, "تصميم الجدول، المفاتيح، العلاقات"),
             ("استعلامات أساسية", 8, "اختيار، تصفية، ترتيب، تجميع"),
@@ -328,7 +328,7 @@ COURSES = [
         "level": "متوسط",
         "instructor": "hoda",
         "instructor_name": "مدربة 1",
-        "cover_image": "course-it.webp",
+        "cover_image": "course-flutter-apps.webp",
         "modules": [
             ("أساسيات Dart", 10, "المتغيرات، الدوال، الكلاسات"),
             ("الواجهات", 14, "الودجات، التخطيط، RTL، الثيم"),
@@ -356,7 +356,7 @@ COURSES = [
         "level": "مبتدئ",
         "instructor": "salma",
         "instructor_name": "مدربة 2",
-        "cover_image": "course-management.webp",
+        "cover_image": "course-small-business-accounting.webp",
         "modules": [
             ("الإيراد والمصروف", 8, "تصنيف الحركة، الفواتير، المستحقات"),
             ("التكلفة والهامش", 8, "تكلفة الخدمة، هامش الربح، نقطة التعادل"),
@@ -385,7 +385,7 @@ COURSES = [
         "level": "مبتدئ",
         "instructor": "youssef",
         "instructor_name": "مدرب 1",
-        "cover_image": "course-design.webp",
+        "cover_image": "course-product-photography.webp",
         "modules": [
             ("الإضاءة", 6, "نافذة، عاكس، إضاءة مستمرة رخيصة"),
             ("الكادر والخلفية", 6, "ترتيب، مسافات، ألوان"),
@@ -412,7 +412,7 @@ COURSES = [
         "level": "متوسط",
         "instructor": "youssef",
         "instructor_name": "مدرب 1",
-        "cover_image": "course-language.webp",
+        "cover_image": "course-business-english-email.webp",
         "modules": [
             ("بنية الإيميل", 8, "الموضوع، الطلب، الخاتمة، النبرة"),
             ("إيميلات صعبة", 9, "متابعة، اعتذار، رفض، تصعيد"),
