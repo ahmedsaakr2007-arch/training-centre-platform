@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}استعادة كلمة السر — مركز تدريب{% endblock %}
+{% block content %}
+<section class="section auth-page">
+  <div class="wrap narrow">
+    <div class="auth-card">
+      <h1>استعادة كلمة السر</h1>
+      {% if sent %}
+        <p class="muted">لو فيه حساب بالبريد ده، بعتنالك رابط لتغيير كلمة السر. الرابط صالح 45 دقيقة.</p>
+        {% if link %}<p class="form-error" role="status">نسخة تجريبية بلا بريد: الرابط اهو <a href="{{ link }}">غيّر كلمة السر</a></p>{% endif %}
+        <p class="auth-alt"><a href="{{ url_for('account.signin') }}">رجوع لتسجيل الدخول</a></p>
+      {% else %}
+        <p class="muted">اكتب بريدك وهنبعتلك رابط تغيّر بيه كلمة السر.</p>
+        <form method="post" action="{{ url_for('account.forgot') }}" class="auth-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field">
+            <label for="email">البريد الإلكتروني</label>
+            <input id="email" name="email" type="email" required autocomplete="email">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">ابعت الرابط</button>
+        </form>
+        <p class="auth-alt"><a href="{{ url_for('account.signin') }}">رجوع لتسجيل الدخول</a></p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

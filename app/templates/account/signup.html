@@ -21,8 +21,10 @@
         </div>
         <div class="field">
           <label for="phone">الموبايل <span class="muted small">(اختياري)</span></label>
-          <input id="phone" name="phone" type="tel" value="{{ form.phone }}" autocomplete="tel">
+          <input id="phone" name="phone" type="tel" value="{{ form.phone }}" autocomplete="tel"
+                 inputmode="tel" pattern="01[0125][0-9]{8}" data-msg="رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.">
         </div>
+        <p class="muted small">كلمة السر: 8 حروف على الأقل، والأفضل حروف وأرقام مع بعض.</p>
         <div class="field">
           <label for="password">كلمة السر</label>
           <input id="password" name="password" type="password" required autocomplete="new-password">
@@ -33,6 +35,11 @@
           <input id="password_again" name="password_again" type="password" required autocomplete="new-password">
           {% if errors.get('password_again') %}<p class="form-error">{{ errors.get('password_again') }}</p>{% endif %}
         </div>
+        <label class="consent">
+          <input type="checkbox" name="consent" value="1" required {% if form.consent %}checked{% endif %}>
+          <span>أوافق على <a href="{{ url_for('public.terms') }}">الشروط</a> و<a href="{{ url_for('public.privacy') }}">سياسة الخصوصية</a>.</span>
+        </label>
+        {% if errors.get('consent') %}<p class="form-error">{{ errors.get('consent') }}</p>{% endif %}
         <button class="btn btn-primary btn-block" type="submit">اعمل الحساب</button>
       </form>
       <p class="auth-alt">عندك حساب؟ <a href="{{ url_for('account.signin', next=next_url) }}">سجّل دخول</a></p>

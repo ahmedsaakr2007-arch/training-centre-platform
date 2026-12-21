@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}كلمة سر جديدة — مركز تدريب{% endblock %}
+{% block content %}
+<section class="section auth-page">
+  <div class="wrap narrow">
+    <div class="auth-card">
+      <h1>كلمة سر جديدة</h1>
+      {% if invalid %}
+        <p class="form-error" role="alert">الرابط مش صالح أو انتهت مدته. اطلب رابط جديد.</p>
+        <p class="auth-alt"><a href="{{ url_for('account.forgot') }}">اطلب رابط جديد</a></p>
+      {% else %}
+        <form method="post" action="{{ url_for('account.reset', token=token) }}" class="auth-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field">
+            <label for="password">كلمة السر الجديدة</label>
+            <input id="password" name="password" type="password" required autocomplete="new-password" minlength="8">
+            {% if errors.get('password') %}<p class="form-error">{{ errors.get('password') }}</p>{% endif %}
+          </div>
+          <div class="field">
+            <label for="password_again">كلمة السر تاني</label>
+            <input id="password_again" name="password_again" type="password" required autocomplete="new-password" minlength="8">
+            {% if errors.get('password_again') %}<p class="form-error">{{ errors.get('password_again') }}</p>{% endif %}
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">احفظ كلمة السر</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

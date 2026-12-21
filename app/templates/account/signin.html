@@ -19,6 +19,7 @@
         </div>
         <button class="btn btn-primary btn-block" type="submit">دخول</button>
       </form>
+      <p class="auth-alt"><a href="{{ url_for('account.forgot') }}">نسيت كلمة السر؟</a></p>
       <p class="auth-alt">معندكش حساب؟ <a href="{{ url_for('account.signup', next=next_url) }}">اعمل حساب</a></p>
       <p class="auth-alt"><a href="{{ next_url }}">متابعة بدون حساب</a></p>
     </div>
