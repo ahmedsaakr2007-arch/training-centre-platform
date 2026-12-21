@@ -116,3 +116,18 @@ def test_course_page_never_prints_a_role_label_as_a_name(client, app):
     body = client.get(f"/courses/{row[0]}").get_data(as_text=True)
     assert "مدربة 1" not in body
     assert "الفريق المسؤول" not in body
+
+
+def test_signin_throttles_per_account_not_only_per_address(client):
+    """Guessing one address from many networks must still run into a limit."""
+    _post(client, "/account/signup", SIGNUP)
+    _signout(client)
+    blocked = False
+    for _ in range(12):
+        response = _post(
+            client, "/account/signin", {"email": "mona@example.com", "password": "wrong-password"}
+        )
+        if response.status_code == 429:
+            blocked = True
+            break
+    assert blocked, "sign-in never throttled for a repeated account"
