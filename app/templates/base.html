@@ -45,7 +45,7 @@
         <a href="{{ url_for('public.courses') }}">الدورات</a>
         <a href="{{ url_for('public.index') }}#how">إزاي التسجيل</a>
         <a href="{{ url_for('public.student_lookup') }}">متابعة طلبي</a>
-        <a href="{{ url_for('auth.login') }}">لوحة المركز</a>
+        <a class="drawer-cta" href="{{ url_for('auth.login') }}">تسجيل الدخول</a>
       </nav>
 
       <button class="overflow-btn" type="button" aria-expanded="false" aria-controls="overflow-panel" data-overflow-toggle aria-label="المزيد">&bull;&bull;&bull;</button>
@@ -90,7 +90,6 @@
         <p class="footer-title">الموقع</p>
         <a href="{{ url_for('public.courses') }}">كل الدورات</a>
         <a href="{{ url_for('public.student_lookup') }}">متابعة طلبي</a>
-        <a href="{{ url_for('auth.login') }}">دخول لوحة المركز</a>
         <a href="{{ url_for('public.credits') }}">المصادر والتراخيص</a>
       </nav>
       <div>

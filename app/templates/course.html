@@ -95,7 +95,7 @@
     <aside class="detail-side">
       <div class="panel panel-sticky">
         <p class="panel-label">رسوم الدورة</p>
-        <p class="price-lg">{{ course.fee_egp|money }} <small>ج.م</small></p>
+        <p class="price-lg"><bdi dir="ltr">{{ course.fee_egp|money }} <small>ج.م</small></bdi></p>
         <p class="muted small">الدفع داخل المركز بعد تأكيد المجموعة. النسخة التجريبية دي مش بتقبل دفع.</p>
         <dl class="panel-facts">
           <div><dt>البداية</dt><dd>{{ course.start_date|date_ar }}</dd></div>
@@ -117,7 +117,7 @@
 {% if not capacity.full %}
 <div class="mobile-cta">
   <div>
-    <span class="price">{{ course.fee_egp|money }} <small>ج.م</small></span>
+    <span class="price"><bdi dir="ltr">{{ course.fee_egp|money }} <small>ج.م</small></bdi></span>
     <span class="small muted">{{ capacity.open_left }} مقعد متاح</span>
   </div>
   <a class="btn btn-primary" href="{{ url_for('public.enrol', slug=course.slug) }}">سجّل طلبك</a>

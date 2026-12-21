@@ -1274,3 +1274,15 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .faq summary { cursor: pointer; font-weight: 600; }
 .faq details[open] summary { color: var(--primary); margin-block-end: 0.4rem; }
 .faq p { margin: 0; color: var(--muted); }
+
+/* drawer sign-in CTA, filled red like the header button */
+.site-nav .drawer-cta {
+  margin-block-start: auto;
+  background: var(--primary);
+  color: #ffffff !important;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 700;
+  padding: 0.85rem 1rem;
+}
+.site-nav .drawer-cta:hover { background: var(--primary-dark); }
