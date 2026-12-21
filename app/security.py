@@ -6,6 +6,7 @@ request, and the templates only reflect the outcome.
 
 import hashlib
 import hmac
+import pathlib
 import secrets
 import time
 from functools import wraps
@@ -36,8 +37,37 @@ def client_ip() -> str:
     return request.remote_addr or "0.0.0.0"
 
 
+CLEANUP_INTERVAL = 24 * 60 * 60
+
+
+def housekeeping() -> None:
+    """Delete dead rate-limit rows once a day.
+
+    Free hosts have no cron, and a scheduled task is a paid feature on this one, so the
+    app clears its own table the first time it is used after the interval has passed.
+    It costs one stat() call on the hot path, and the rows it removes are bucket keys
+    and timestamps past the window they could affect.
+    """
+    db_path = pathlib.Path(current_app.config["DATABASE"])
+    marker = db_path.parent / "last-cleanup.txt"
+    now = time.time()
+    try:
+        if marker.exists() and now - marker.stat().st_mtime < CLEANUP_INTERVAL:
+            return
+    except OSError:
+        return
+    try:
+        db = get_db()
+        db.execute("DELETE FROM rate_events WHERE ts < ?", (now - CLEANUP_INTERVAL,))
+        db.commit()
+        marker.write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), encoding="utf-8")
+    except Exception:  # a cleanup failure must never break a request
+        current_app.logger.warning("rate_events cleanup failed", exc_info=True)
+
+
 def rate_limit(bucket: str, limit: int, window: int) -> bool:
     """Record one event and return False when the limit is already used up."""
+    housekeeping()
     db = get_db()
     now = time.time()
     db.execute("DELETE FROM rate_events WHERE ts < ?", (now - max(window, 3600) * 2,))
