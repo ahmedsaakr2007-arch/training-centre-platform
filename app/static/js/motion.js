@@ -90,7 +90,8 @@
     function frame() {
       var rect = img.getBoundingClientRect();
       var progress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)));
-      img.style.transform = "scale(" + (1.06 - progress * 0.06).toFixed(4) + ") translateY(" + ((progress - 0.5) * 22).toFixed(1) + "px)";
+      // never wider than resting size: the photo can only shrink, and only downward
+      img.style.transform = "scale(" + (1 - progress * 0.03).toFixed(4) + ") translateY(" + Math.max(0, (progress - 0.5) * 12).toFixed(1) + "px)";
       ticking = false;
     }
     window.addEventListener("scroll", function () {
