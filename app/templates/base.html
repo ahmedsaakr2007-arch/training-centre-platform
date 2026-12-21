@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}مركز تدريب — نسخة تجريبية{% endblock %}</title>
+  <title>{% block title %}مركز تدريب{% endblock %}</title>
   <meta name="description" content="{% block description %}دورات تدريبية عملية بمجموعات صغيرة: تقنية، أعمال، تصميم ولغات. تسجيل بطلب مراجعة وتحديد مستوى.{% endblock %}">
   <meta name="theme-color" content="#7a2e28">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
@@ -11,13 +11,6 @@
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
-
-  <div class="demo-strip">
-    <div class="wrap">
-      <strong>نسخة تجريبية</strong>
-      <span>كل الأسماء والأرقام هنا وهمية. من فضلك ما تدخلش بيانات حقيقية، والطلبات هنا مش بتوصل لأي حد.</span>
-    </div>
-  </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -31,7 +24,7 @@
         </svg>
         <span class="brand-text">
           <span class="brand-name">مركز تدريب</span>
-          <span class="brand-sub">نسخة تجريبية</span>
+          <span class="brand-sub">دورات قصيرة ومجموعات صغيرة</span>
         </span>
       </a>
 
@@ -94,9 +87,8 @@
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
-        <p class="brand-name">مركز تدريب — نسخة تجريبية</p>
-        <p class="muted small">مركز تدريب تجريبي: دورات قصيرة، مجموعات صغيرة، ومتابعة لكل متدرب.</p>
-        <p class="muted small">بيانات التواصل هنا وهمية: info@example.com</p>
+        <p class="brand-name">مركز تدريب</p>
+        <p class="muted small">دورات قصيرة، مجموعات صغيرة، ومتابعة لكل متدرب.</p>
       </div>
       <nav aria-label="روابط الفوتر">
         <p class="footer-title">الموقع</p>
@@ -107,11 +99,10 @@
       <div>
         <p class="footer-title">ملاحظات</p>
         <p class="muted small">الصور والخطوط بتراخيص مفتوحة — <a href="{{ url_for('public.credits') }}">المصادر والتراخيص</a>.</p>
-        <p class="muted small">نسخة تجريبية منشورة: البيانات كلها وهمية، ومفيش تسجيل حقيقي ولا دفع.</p>
       </div>
     </div>
     <div class="wrap footer-bottom">
-      <span>© 2026 مركز تدريب — نسخة تجريبية للمراجعة</span>
+      <span>© 2026 مركز تدريب</span>
       <span>الموقع بالعربية · RTL</span>
     </div>
   </footer>

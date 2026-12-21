@@ -3,13 +3,17 @@
 import re
 
 
-def test_home_renders_rtl_and_demo_notice(client):
+def test_home_renders_rtl_and_no_demo_notice(client):
+    """The site reads as a real centre; the demo truth lives in the data, not the chrome."""
     page = client.get("/")
     html = page.get_data(as_text=True)
     assert page.status_code == 200
     assert 'lang="ar"' in html and 'dir="rtl"' in html
-    assert "نسخة تجريبية" in html
-    assert "بيانات" in html
+    assert "نسخة تجريبية" not in html
+    assert "demo-strip" not in html
+    # the enrolment form still says plainly what happens to a submission
+    enrol = client.get("/courses/fullstack-web/enrol").get_data(as_text=True)
+    assert "مش بيتحفظ" in enrol
 
 
 def test_all_images_are_local(client):
