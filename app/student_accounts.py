@@ -73,7 +73,11 @@ def signin():
     if request.method == "POST":
         email = clean_text(request.form.get("email"), 120).lower()
         password = request.form.get("password") or ""
-        if not rate_limit(f"signin:{client_ip()}", 8, 15 * 60):
+        if not rate_limit(f"signin:{client_ip()}", 8, 15 * 60) or not rate_limit(
+            f"signin-email:{email}", 8, 15 * 60
+        ):
+            # per address and per account: slow guessing from many addresses still
+            # runs into the account counter
             error = "محاولات كتير. استنى ربع ساعة وحاول تاني."
             status = 429
         else:
