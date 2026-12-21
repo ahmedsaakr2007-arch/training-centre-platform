@@ -187,9 +187,15 @@ a:hover { color: var(--primary-dark); }
   flex-wrap: wrap;
 }
 @media (max-width: 900px) {
-  /* flush to the top edge: the banner is the first thing on the screen */
+  /* flush to the top edge, and thin: one strip with the menu, the mark and the way in */
   .site-header { margin-top: 0; }
-  .header-inner { padding-block-start: 0.45rem; }
+  .header-inner { padding-block: 0.3rem; gap: 0.5rem; flex-wrap: nowrap; }
+  .header-search { display: none; }
+  .brand-mark { width: 26px; height: 26px; }
+  .brand-sub { display: none; }
+  .brand-name { font-size: 0.98rem; }
+  .nav-toggle { padding: 0.3rem 0.55rem; font-size: 0.85rem; }
+  .header-cta { font-size: 0.9rem; padding: 0.25rem 0.3rem; }
 }
 .brand {
   display: inline-flex;
@@ -1412,12 +1418,15 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .course-card.has-pointer:focus-within::after { opacity: 1; }
 
 /* the action pill: a real link, revealed on hover and on keyboard focus */
+.course-card-foot { position: relative; }
+/* the pill takes the booking button's slot while a pointer hovers the card, so the two
+   are never on screen together and nothing covers anything */
 .card-action {
   position: absolute;
-  inset-inline-start: 50%;
-  bottom: 0.9rem;
-  transform: translate(-50%, 130%);
-  opacity: 0;
+  inset-inline-end: 0;
+  bottom: 0;
+  display: none;
+  align-items: center;
   background: var(--ink);
   color: #fff;
   text-decoration: none;
@@ -1425,15 +1434,14 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   font-size: 0.9rem;
   padding: 0.45rem 1rem;
   border-radius: 999px;
-  transition: transform 0.3s ease, opacity 0.25s ease;
-  z-index: 3;
+  white-space: nowrap;
 }
-.course-card:hover .card-action,
-.course-card:focus-within .card-action { transform: translate(-50%, 0); opacity: 1; }
-
-/* touch screens have no hover, so the pill simply sits there */
-@media (hover: none) {
-  .card-action { transform: translate(-50%, 0); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .course-card:hover .card-action { display: inline-flex; }
+  .course-card:hover .course-card-foot .btn { visibility: hidden; }
+  /* keyboard users keep the booking button: focus must never hide the real action */
+  .course-card:focus-within .course-card-foot .btn { visibility: visible; }
+  .course-card:focus-within:not(:hover) .card-action { display: none; }
 }
 
 /* section chips, only where a destination exists */
@@ -1463,27 +1471,6 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .numbers-inner > div.is-up { transform: translateY(-6px); }
 .numbers-inner > div.is-dim { opacity: 0.55; }
 
-/* back to top */
-.to-top {
-  position: fixed;
-  inset-inline-end: 1rem;
-  bottom: 1rem;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 1.1rem;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(8px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  z-index: 40;
-}
-.to-top.is-on { opacity: 1; pointer-events: auto; transform: none; }
-
 /* page transitions where the browser supports them */
 @view-transition { navigation: auto; }
 .has-view-transition ::view-transition-old(root) { animation: fade-out 0.18s ease both; }
@@ -1494,7 +1481,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) {
   .course-card.has-pointer { transform: none; }
   .course-card.has-pointer::after { display: none; }
-  .card-action, .section-chip, .to-top, .numbers-inner > div { transition: none; }
+  .card-action, .section-chip, .numbers-inner > div { transition: none; }
   .numbers-inner > div.is-up, .numbers-inner > div.is-dim { transform: none; opacity: 1; }
   .has-view-transition ::view-transition-old(root),
   .has-view-transition ::view-transition-new(root) { animation: none; }
