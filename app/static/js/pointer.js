@@ -87,26 +87,6 @@
     });
   }
 
-  /* ---- back to top ---- */
-  function backToTop() {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "to-top";
-    button.setAttribute("aria-label", "ارجع لأول الصفحة");
-    button.innerHTML = "&#8593;";
-    document.body.appendChild(button);
-    var shown = false;
-    window.addEventListener("scroll", function () {
-      var should = window.pageYOffset > window.innerHeight * 0.9;
-      if (should === shown) return;
-      shown = should;
-      button.classList.toggle("is-on", shown);
-    }, { passive: true });
-    button.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-
   /* ---- a real transition between pages where the browser supports it ---- */
   function transitions() {
     if (!document.startViewTransition) {
@@ -131,7 +111,6 @@
     pills();
     numbers();
     chips();
-    backToTop();
     transitions();
   }
 
