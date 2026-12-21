@@ -131,3 +131,19 @@ def test_gitignore_covers_local_state():
 def test_login_page_is_noindex(client):
     html = client.get("/admin/login").get_data(as_text=True)
     assert "noindex" in html
+
+
+def test_session_dies_when_the_password_changes(admin_client, app):
+    """A stolen session must not outlive a credential change."""
+    import sqlite3
+
+    from app.auth import hash_password
+
+    assert admin_client.get("/admin/").status_code == 200
+    conn = sqlite3.connect(app.config["DATABASE"])
+    conn.execute("UPDATE admins SET password_hash = ? WHERE username = 'admin'", (hash_password("a-brand-new-one"),))
+    conn.commit()
+    conn.close()
+    response = admin_client.get("/admin/", follow_redirects=False)
+    assert response.status_code == 302
+    assert "/admin/login" in response.headers["Location"]

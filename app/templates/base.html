@@ -14,7 +14,7 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{{ url_for('public.index') }}">
+      <a class="brand" href="{{ url_for('public.index') }}" data-view-transition>
         <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
           <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="none" stroke="currentColor" stroke-width="2.4"/>
           <path d="M11 27.5V18.2c0-3.4 2.6-6.2 6-6.2s6 2.8 6 6.2v9.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
@@ -106,5 +106,6 @@
 
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/motion.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pointer.js') }}" defer></script>
 </body>
 </html>

@@ -1379,3 +1379,114 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .brand-text { min-width: 0; }
 .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hero-visual img { max-width: 100%; height: auto; }
+
+/* ---------- pointer motion ----------
+   Card tilt and light, hover pills, section chips, number emphasis, back to top.
+   All of it is additive: with JavaScript off the cards, links and numbers are
+   exactly as they were, and everything here is dropped for reduced motion. */
+.course-card { position: relative; transform-style: preserve-3d; }
+.course-card.has-pointer {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.course-card.has-pointer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(220px circle at var(--light-x, 50%) var(--light-y, 50%), rgba(225, 29, 46, 0.16), transparent 65%);
+}
+.course-card.has-pointer:hover::after,
+.course-card.has-pointer:focus-within::after { opacity: 1; }
+
+/* the action pill: a real link, revealed on hover and on keyboard focus */
+.card-action {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: 0.9rem;
+  transform: translate(-50%, 130%);
+  opacity: 0;
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  transition: transform 0.3s ease, opacity 0.25s ease;
+  z-index: 3;
+}
+.course-card:hover .card-action,
+.course-card:focus-within .card-action { transform: translate(-50%, 0); opacity: 1; }
+
+/* touch screens have no hover, so the pill simply sits there */
+@media (hover: none) {
+  .card-action { transform: translate(-50%, 0); opacity: 1; }
+}
+
+/* section chips, only where a destination exists */
+.section-head { position: relative; }
+.section-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.section-head:hover .section-chip,
+.section-head:focus-within .section-chip { opacity: 1; transform: none; }
+@media (hover: none) { .section-chip { opacity: 1; transform: none; } }
+
+/* the numbers answer the pointer */
+.numbers-inner > div { transition: transform 0.3s ease, opacity 0.3s ease; }
+.numbers-inner > div.is-up { transform: translateY(-6px); }
+.numbers-inner > div.is-dim { opacity: 0.55; }
+
+/* back to top */
+.to-top {
+  position: fixed;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 40;
+}
+.to-top.is-on { opacity: 1; pointer-events: auto; transform: none; }
+
+/* page transitions where the browser supports them */
+@view-transition { navigation: auto; }
+.has-view-transition ::view-transition-old(root) { animation: fade-out 0.18s ease both; }
+.has-view-transition ::view-transition-new(root) { animation: fade-in 0.22s ease both; }
+@keyframes fade-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .course-card.has-pointer { transform: none; }
+  .course-card.has-pointer::after { display: none; }
+  .card-action, .section-chip, .to-top, .numbers-inner > div { transition: none; }
+  .numbers-inner > div.is-up, .numbers-inner > div.is-dim { transform: none; opacity: 1; }
+  .has-view-transition ::view-transition-old(root),
+  .has-view-transition ::view-transition-new(root) { animation: none; }
+}

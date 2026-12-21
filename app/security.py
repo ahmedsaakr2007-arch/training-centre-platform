@@ -127,11 +127,17 @@ def _load_admin() -> None:
     if not admin_id:
         return
     row = get_db().execute(
-        "SELECT id, username, full_name, role FROM admins WHERE id = ?", (admin_id,)
+        "SELECT id, username, full_name, role, password_hash FROM admins WHERE id = ?", (admin_id,)
     ).fetchone()
     if row is None:
         session.clear()
         return
+    # a session dies with the password it was opened with
+    stamp = session.get("pwd_stamp")
+    if stamp is not None and stamp != (row["password_hash"] or "")[-24:]:
+        session.clear()
+        flash("كلمة السر اتغيرت. سجّل الدخول من جديد.", "warning")
+        return redirect(url_for("auth.login"))
     g.admin = row
 
 

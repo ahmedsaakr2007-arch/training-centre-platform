@@ -87,6 +87,7 @@ def login():
                 session.clear()
                 session.permanent = True
                 session["admin_id"] = row["id"]
+                session["pwd_stamp"] = (row["password_hash"] or "")[-24:]
                 session["issued_at"] = time.time()
                 session["seen_at"] = time.time()
                 get_db().execute(
