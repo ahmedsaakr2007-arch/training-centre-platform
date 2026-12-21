@@ -18,7 +18,9 @@ CREATE TABLE IF NOT EXISTS accounts (
     full_name     TEXT    NOT NULL,
     phone         TEXT    NOT NULL DEFAULT '',
     created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
-    last_login_at TEXT
+    last_login_at TEXT,
+    reset_hash    TEXT,
+    reset_expires TEXT
 );
 
 CREATE TABLE IF NOT EXISTS courses (

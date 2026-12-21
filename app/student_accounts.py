@@ -10,7 +10,10 @@ and both routes are rate limited per address.
 
 from __future__ import annotations
 
+import hashlib
 import re
+import secrets
+from datetime import datetime, timedelta
 
 from flask import (
     Blueprint,
@@ -99,11 +102,12 @@ def signup():
         return redirect(nxt)
 
     errors: dict[str, str] = {}
-    form = {"email": "", "full_name": "", "phone": ""}
+    form = {"email": "", "full_name": "", "phone": "", "consent": False}
     if request.method == "POST":
         form["email"] = clean_text(request.form.get("email"), 120).lower()
         form["full_name"] = clean_text(request.form.get("full_name"), 80)
         form["phone"] = clean_text(request.form.get("phone"), 20)
+        form["consent"] = request.form.get("consent") == "1"
         password = request.form.get("password") or ""
         confirm = request.form.get("password_again") or ""
 
@@ -136,6 +140,55 @@ def signup():
     return render_template("account/signup.html", errors=errors, form=form, next_url=nxt), (
         400 if errors else 200
     )
+
+
+@bp.route("/forgot", methods=["GET", "POST"])
+def forgot():
+    """Ask for a reset link. The answer is the same either way, so the page cannot be
+    used to learn which addresses have an account."""
+    sent = False
+    link = ""
+    if request.method == "POST":
+        email = clean_text(request.form.get("email"), 120).lower()
+        if not rate_limit(f"forgot:{client_ip()}", 5, 60 * 60):
+            return render_template("account/forgot.html", sent=True, link="", email=email), 429
+        row = query_one("SELECT id FROM accounts WHERE email = ?", (email,))
+        if row is not None:
+            token = secrets.token_urlsafe(32)
+            expires = datetime.utcnow() + timedelta(minutes=45)
+            get_db().execute(
+                "UPDATE accounts SET reset_hash = ?, reset_expires = ? WHERE id = ?",
+                (hashlib.sha256(token.encode()).hexdigest(), expires.isoformat(timespec="seconds"), row["id"]),
+            )
+            link = url_for("account.reset", token=token, _external=True)
+        sent = True
+    return render_template("account/forgot.html", sent=sent, link=link, email="")
+
+
+@bp.route("/reset/<token>", methods=["GET", "POST"])
+def reset(token):
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    row = query_one("SELECT id, reset_expires FROM accounts WHERE reset_hash = ?", (digest,))
+    if row is None or not row["reset_expires"] or row["reset_expires"] < datetime.utcnow().isoformat(timespec="seconds"):
+        return render_template("account/reset.html", invalid=True, token=token), 400
+    errors = {}
+    if request.method == "POST":
+        password = request.form.get("password") or ""
+        confirm = request.form.get("password_again") or ""
+        if len(password) < 8:
+            errors["password"] = "كلمة السر 8 حروف على الأقل."
+        elif password != confirm:
+            errors["password_again"] = "كلمتين السر مش متطابقتين."
+        if not errors:
+            get_db().execute(
+                "UPDATE accounts SET password_hash = ?, reset_hash = NULL, reset_expires = NULL WHERE id = ?",
+                (hash_password(password), row["id"]),
+            )
+            session.clear()
+            session["account_id"] = row["id"]
+            flash("كلمة السر اتغيرت. أنت داخل بحسابك.", "ok")
+            return redirect(url_for("public.index"))
+    return render_template("account/reset.html", invalid=False, token=token, errors=errors)
 
 
 @bp.post("/signout")

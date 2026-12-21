@@ -1,6 +1,7 @@
 """Public site: catalogue, course pages, enrolment, student lookup."""
 
 import pathlib
+import re
 import time
 
 from flask import (
@@ -8,6 +9,7 @@ from flask import (
     abort,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -42,6 +44,33 @@ def credits():
     from .credits import FONTS, ICONS, PHOTOS
 
     return render_template("credits.html", photos=PHOTOS, fonts=FONTS, icons=ICONS)
+
+
+@bp.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
+@bp.route("/terms")
+def terms():
+    return render_template("terms.html")
+
+
+@bp.route("/search/suggest")
+def search_suggest():
+    """Live suggestions for the header field: course titles only, capped and plain text."""
+    from .db import query_all
+
+    term = clean_text(request.args.get("q", ""), 60)
+    if len(term) < 2:
+        return jsonify({"items": []})
+    rows = query_all(
+        """SELECT title, slug FROM courses
+           WHERE is_published = 1 AND (title LIKE ? OR summary LIKE ? OR category LIKE ?)
+           ORDER BY title LIMIT 6""",
+        (f"%{term}%", f"%{term}%", f"%{term}%"),
+    )
+    return jsonify({"items": [{"title": r["title"], "url": url_for("public.course_detail", slug=r["slug"])} for r in rows]})
 
 
 @bp.route("/healthz")
@@ -307,6 +336,9 @@ def enrol_done(reference):
 # Student side: look up a request and see the group and shared materials
 # --------------------------------------------------------------------------
 
+REFERENCE_RE = re.compile(r"^MR-[0-9A-Z]{6}$")
+
+
 @bp.route("/student", methods=["GET", "POST"])
 def student_lookup():
     error = ""
@@ -322,7 +354,7 @@ def student_lookup():
         ):
             status = 429
             error = "محاولات كتير. استنى ربع ساعة وحاول تاني."
-        elif err or not reference:
+        elif err or not REFERENCE_RE.match(reference):
             status = 400
             error = "رقم الطلب أو رقم الموبايل غير صحيح."
         else:
