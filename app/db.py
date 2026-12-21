@@ -47,6 +47,11 @@ def init_db(path: str) -> None:
     conn = connect(path)
     try:
         conn.executescript(SCHEMA_FILE.read_text(encoding="utf-8"))
+        # Databases created before student accounts existed need the column added;
+        # CREATE TABLE IF NOT EXISTS does not touch an existing table.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(requests)")}
+        if "account_id" not in columns:
+            conn.execute("ALTER TABLE requests ADD COLUMN account_id INTEGER REFERENCES accounts (id)")
         conn.commit()
     finally:
         conn.close()

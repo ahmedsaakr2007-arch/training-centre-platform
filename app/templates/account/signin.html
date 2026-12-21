@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول — مركز تدريب{% endblock %}
+{% block content %}
+<section class="section auth-page">
+  <div class="wrap narrow">
+    <div class="auth-card">
+      <h1>تسجيل الدخول</h1>
+      <p class="muted">سجّل دخولك عشان نحفظ حجزك على اسمك. لو مش عايز حساب، كمّل حجزك من غير حساب.</p>
+      {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{{ url_for('account.signin', next=next_url) }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" value="{{ email }}" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="password">كلمة السر</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">دخول</button>
+      </form>
+      <p class="auth-alt">معندكش حساب؟ <a href="{{ url_for('account.signup', next=next_url) }}">اعمل حساب</a></p>
+      <p class="auth-alt"><a href="{{ next_url }}">متابعة بدون حساب</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

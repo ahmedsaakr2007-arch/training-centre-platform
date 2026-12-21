@@ -27,7 +27,7 @@
           <li>{{ course.duration_weeks }} أسابيع</li>
           <li>{{ course.hours_total }} ساعة تدريب</li>
           <li>تبدأ {{ course.start_date|date_ar }}</li>
-          <li>المدرب: {{ course.instructor_name }}</li>
+          {% if not is_role_label(course.instructor_name) %}<li>مع {{ course.instructor_name }}</li>{% endif %}
         </ul>
       </div>
       <figure class="course-hero-media">
@@ -106,7 +106,12 @@
         {% if capacity.full %}
           <p class="notice notice-warn">كل المجموعات مكتملة حاليًا. تابعنا لفتح مجموعة جديدة.</p>
         {% else %}
-          <a class="btn btn-primary btn-block" href="{{ url_for('public.enrol', slug=course.slug) }}">سجّل طلبك</a>
+          {% if student_account %}
+          <a class="btn btn-primary btn-block" href="{{ url_for('public.enrol', slug=course.slug) }}">احجز مقعدك</a>
+        {% else %}
+          <a class="btn btn-primary btn-block" href="{{ url_for('account.signin', next=url_for('public.enrol', slug=course.slug)) }}">احجز مقعدك</a>
+          <p class="small muted center">هنسألك تسجّل دخول عشان نحفظ الحجز باسمك، أو <a href="{{ url_for('public.enrol', slug=course.slug) }}">كمّل من غير حساب</a>.</p>
+        {% endif %}
         {% endif %}
         <a class="btn btn-ghost btn-block" href="{{ url_for('public.student_lookup') }}">عندي طلب بالفعل</a>
       </div>
@@ -120,7 +125,11 @@
     <span class="price"><bdi dir="ltr">{{ course.fee_egp|money }} <small>ج.م</small></bdi></span>
     <span class="small muted">{{ capacity.open_left }} مقعد متاح</span>
   </div>
-  <a class="btn btn-primary" href="{{ url_for('public.enrol', slug=course.slug) }}">سجّل طلبك</a>
+  {% if student_account %}
+    <a class="btn btn-primary" href="{{ url_for('public.enrol', slug=course.slug) }}">احجز مقعدك</a>
+  {% else %}
+    <a class="btn btn-primary" href="{{ url_for('account.signin', next=url_for('public.enrol', slug=course.slug)) }}">احجز مقعدك</a>
+  {% endif %}
 </div>
 {% endif %}
 {% endblock %}

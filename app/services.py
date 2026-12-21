@@ -105,8 +105,8 @@ def create_request(course, form_data, ip_hash: str) -> str:
             """INSERT INTO requests
                (course_id, group_id, full_name, phone, email, level_choice,
                 placement_score, placement_level, preferred_mode, notes, status,
-                reference, ip_hash)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)""",
+                reference, ip_hash, account_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?)""",
             (
                 course["id"],
                 group_id,
@@ -120,6 +120,7 @@ def create_request(course, form_data, ip_hash: str) -> str:
                 form_data["notes"] or None,
                 reference,
                 ip_hash,
+                form_data.get("account_id"),
             ),
         )
         db.execute("COMMIT")

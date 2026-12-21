@@ -12,10 +12,8 @@
       <a href="{{ url_for('public.course_detail', slug=course.slug) }}">{{ course.title }}</a>
     </h3>
     <p class="muted small">{{ course.summary }}</p>
-    <p class="card-instructor">
-      {{ course.instructor_name }}
-      {%- if course.instructor_extra %} و{{ course.instructor_extra }} معه{% endif %}
-    </p>
+    {#- The seed stores role labels ("مدربة 1"), not people, so no instructor line is
+        rendered on the card until real names exist. #}
     <ul class="meta-row">
       <li>{{ course.duration_weeks }} أسابيع</li>
       <li>{{ course.hours_total }} ساعة</li>

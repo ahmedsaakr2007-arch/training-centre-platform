@@ -2,6 +2,7 @@
 
 import mimetypes
 import os
+import re
 import pathlib
 from datetime import date, datetime
 
@@ -43,8 +44,10 @@ def create_app(overrides: dict | None = None) -> Flask:
     from .auth import bp as auth_bp
     from .exports import bp as export_bp
     from .public import bp as public_bp
+    from .student_accounts import bp as account_bp
 
     app.register_blueprint(public_bp)
+    app.register_blueprint(account_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(export_bp)
@@ -71,7 +74,14 @@ def _parse_date(value):
         return None
 
 
+def _is_role_label(name: str | None) -> bool:
+    """Seed instructors are roles ("مدربة 1"), not people. Never show one as a name."""
+    return bool(name) and re.fullmatch(r"\s*(مدرب|مدربة|مدرس|مدرسة)\s*\d+\s*", name) is not None
+
+
 def _register_context(app: Flask) -> None:
+    app.jinja_env.globals["is_role_label"] = _is_role_label
+
     @app.context_processor
     def inject_globals():
         count = 0
@@ -90,7 +100,9 @@ def _register_context(app: Flask) -> None:
                 count = row["c"] if row else 0
             except Exception:  # pragma: no cover - a badge must never break a page
                 count = 0
-        return {"admin_new_count": count}
+        from .student_accounts import current_account
+
+        return {"admin_new_count": count, "student_account": current_account()}
 
 
 def _register_filters(app: Flask) -> None:

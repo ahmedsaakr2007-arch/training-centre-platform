@@ -1253,6 +1253,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 }
 @media (min-width: 901px) {
   .drawer-close, .drawer-scrim { display: none; }
+  .site-nav .drawer-cta { display: none; }
   .site-nav { display: flex; flex-basis: auto; flex-direction: row; border-top: 0; padding-block: 0; }
 }
 
@@ -1286,3 +1287,17 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   padding: 0.85rem 1rem;
 }
 .site-nav .drawer-cta:hover { background: var(--primary-dark); }
+
+/* student account pages */
+.auth-page { padding-block: clamp(2rem, 6vw, 4rem); }
+.auth-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.4rem, 4vw, 2.4rem); }
+.auth-form { display: grid; gap: 1rem; margin-block: 1.2rem; }
+.auth-alt { text-align: center; margin: 0.4rem 0 0; color: var(--muted); }
+.auth-alt a { font-weight: 600; }
+.form-error { color: var(--danger); font-size: 0.92rem; margin: 0.2rem 0 0; }
+
+/* signed-in student in the header and drawer */
+.drawer-account { display: block; padding: 0.6rem 0; font-weight: 600; }
+.drawer-signout { margin: 0; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+.center { text-align: center; }

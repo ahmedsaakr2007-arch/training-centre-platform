@@ -11,6 +11,16 @@ CREATE TABLE IF NOT EXISTS admins (
     last_login_at   TEXT
 );
 
+CREATE TABLE IF NOT EXISTS accounts (
+    id            INTEGER PRIMARY KEY,
+    email         TEXT    NOT NULL UNIQUE,
+    password_hash TEXT    NOT NULL,
+    full_name     TEXT    NOT NULL,
+    phone         TEXT    NOT NULL DEFAULT '',
+    created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+    last_login_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS courses (
     id              INTEGER PRIMARY KEY,
     slug            TEXT    NOT NULL UNIQUE,
@@ -70,7 +80,8 @@ CREATE TABLE IF NOT EXISTS requests (
     reviewed_at       TEXT,
     reviewed_by       INTEGER REFERENCES admins (id) ON DELETE SET NULL,
     admin_note        TEXT,
-    ip_hash           TEXT
+    ip_hash           TEXT,
+    account_id        INTEGER REFERENCES accounts (id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS enrolments (

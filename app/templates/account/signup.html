@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}حساب جديد — مركز تدريب{% endblock %}
+{% block content %}
+<section class="section auth-page">
+  <div class="wrap narrow">
+    <div class="auth-card">
+      <h1>اعمل حسابك</h1>
+      <p class="muted">بريد وكلمة سر بس. الحساب بيخلّي حجزك مربوط بيك، وتقدر ترجع له في أي وقت.</p>
+      {% if errors.get('form') %}<p class="form-error" role="alert">{{ errors.get('form') }}</p>{% endif %}
+      <form method="post" action="{{ url_for('account.signup', next=next_url) }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="full_name">الاسم</label>
+          <input id="full_name" name="full_name" type="text" value="{{ form.full_name }}" required autocomplete="name">
+          {% if errors.get('full_name') %}<p class="form-error">{{ errors.get('full_name') }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" value="{{ form.email }}" required autocomplete="email">
+          {% if errors.get('email') %}<p class="form-error">{{ errors.get('email') }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="phone">الموبايل <span class="muted small">(اختياري)</span></label>
+          <input id="phone" name="phone" type="tel" value="{{ form.phone }}" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="password">كلمة السر</label>
+          <input id="password" name="password" type="password" required autocomplete="new-password">
+          {% if errors.get('password') %}<p class="form-error">{{ errors.get('password') }}</p>{% endif %}
+        </div>
+        <div class="field">
+          <label for="password_again">كلمة السر تاني</label>
+          <input id="password_again" name="password_again" type="password" required autocomplete="new-password">
+          {% if errors.get('password_again') %}<p class="form-error">{{ errors.get('password_again') }}</p>{% endif %}
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">اعمل الحساب</button>
+      </form>
+      <p class="auth-alt">عندك حساب؟ <a href="{{ url_for('account.signin', next=next_url) }}">سجّل دخول</a></p>
+      <p class="auth-alt"><a href="{{ next_url }}">متابعة بدون حساب</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

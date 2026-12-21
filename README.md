@@ -8,7 +8,7 @@
 كل البيانات وهمية (أدوار مش أشخاص، أرقام مش شغالة، إيميلات example.com). مفيش تسجيل حقيقي ولا دفع.
 
 **اللي اتأكد منه واللي لأ:**
-- البناء ده عدّى مراجعة خاصة (private cross-test) من فريق مستقل، وعدّى **103 حالة اختبار** محليًا (91 دالة اختبار).
+- البناء ده عدّى مراجعة خاصة (private cross-test) من فريق مستقل، وعدّى **99 دالة اختبار** محليًا (111 حالة عند التشغيل).
 - النشر على الإنترنت **اتأكد منه الفريق اللي نشر**: زيارة كاملة للموقع كزائر، وتسجيل دخول، وتجربة الطلب من أوله لآخره. **الفريق اللي بنى المشروع ما تحقّقش من النشر على الاستضافة دي.**
 - يعني: الكود نفسه متأكد منه طرفين؛ إنه شغال على استضافة معيّنة مسؤولية اللي نشر.
 
@@ -132,7 +132,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-91 دالة اختبار (103 حالة عند التشغيل، لأن بعضها متكرر بمعاملات): الصفحات العامة، قواعد التسجيل والسعة،
+99 دالة اختبار (111 حالة عند التشغيل، لأن بعضها متكرر بمعاملات): الصفحات العامة، قواعد التسجيل والسعة،
 صلاحيات لوحة الإدارة، عزل التصدير، رؤوس الأمان، حدود المعدل، رفع الملفات، بوابة الطالب،
 وصحة العرض (السعة، الأرقام المقنّعة، بيانات العرض، ترخيص الخط).
 
@@ -210,7 +210,7 @@ app/
   seed.py          بيانات عرض وهمية
   templates/       Jinja (RTL)
   static/          CSS/JS/خطوط/صور (كلها داخل المستودع)
-tests/             91 دالة اختبار (103 حالة)
+tests/             99 دالة اختبار (111 حالة)
 scripts/           سكربت اللقطات
 ```
 
@@ -257,6 +257,6 @@ an admin/instructor dashboard with unreviewed-request notices, group assignment,
 summary/lecture-link sharing for approved students. All authorisation, capacity and scoring are enforced
 server-side. Synthetic data only: no real registrations and no payments.
 
-This exact build passed a private cross-test by an independent team, and 103 local test cases pass
+This exact build passed a private cross-test by an independent team, and 111 local test cases pass
 (91 test functions). It is published here as a public demo at https://ahmedtraining.pythonanywhere.com
 and the deployment was verified by the team that published it, not by the team that built it.

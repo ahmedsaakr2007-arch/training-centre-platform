@@ -19,6 +19,7 @@ from flask import (
 from .db import query_all, query_one
 from .security import client_ip, rate_limit, student_session_valid
 from .services import course_capacity, groups_with_seats, reference_code
+from .student_accounts import current_account
 from .validators import (
     LEVELS,
     MODES,
@@ -195,7 +196,9 @@ def enrol(slug):
         }
 
         if not errors:
+            account = current_account()
             payload = {
+                "account_id": account["id"] if account else None,
                 "full_name": full_name,
                 "phone": phone,
                 "email": email,

@@ -45,7 +45,15 @@
         <a href="{{ url_for('public.courses') }}">الدورات</a>
         <a href="{{ url_for('public.index') }}#how">إزاي التسجيل</a>
         <a href="{{ url_for('public.student_lookup') }}">متابعة طلبي</a>
-        <a class="drawer-cta" href="{{ url_for('auth.login') }}">تسجيل الدخول</a>
+        {% if student_account %}
+          <span class="drawer-account">أهلاً {{ student_account.full_name }}</span>
+          <form method="post" action="{{ url_for('account.signout') }}" class="drawer-signout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="linkish">خروج</button>
+          </form>
+        {% else %}
+          <a class="drawer-cta" href="{{ url_for('account.signin') }}">تسجيل الدخول</a>
+        {% endif %}
       </nav>
 
       <button class="overflow-btn" type="button" aria-expanded="false" aria-controls="overflow-panel" data-overflow-toggle aria-label="المزيد">&bull;&bull;&bull;</button>
@@ -60,7 +68,11 @@
         القائمة
       </button>
 
-      <a class="btn btn-primary header-cta" href="{{ url_for('auth.login') }}">تسجيل الدخول</a>
+      {% if student_account %}
+        <a class="btn btn-ghost header-cta" href="{{ url_for('account.signin') }}">{{ student_account.full_name }}</a>
+      {% else %}
+        <a class="btn btn-primary header-cta" href="{{ url_for('account.signin') }}">تسجيل الدخول</a>
+      {% endif %}
       <div class="drawer-scrim" data-nav-scrim></div>
     </div>
   </header>
