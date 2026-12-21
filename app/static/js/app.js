@@ -32,21 +32,6 @@
     }, { passive: true });
   }
 
-  function setupOverflow() {
-    var button = document.querySelector("[data-overflow-toggle]");
-    var panel = document.getElementById("overflow-panel");
-    if (!button || !panel) return;
-    button.addEventListener("click", function (event) {
-      event.stopPropagation();
-      var open = panel.classList.toggle("is-open");
-      button.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    document.addEventListener("click", function () {
-      panel.classList.remove("is-open");
-      button.setAttribute("aria-expanded", "false");
-    });
-  }
-
   function setupDrawer() {
     var nav = document.getElementById("site-nav");
     var scrim = document.querySelector("[data-nav-scrim]");
@@ -97,7 +82,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     setupNav();
   setupHeader();
-  setupOverflow();
   setupDrawer();
     guardForms();
     closeMenuOnResize();

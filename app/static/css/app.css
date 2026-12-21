@@ -238,7 +238,21 @@ a:hover { color: var(--primary-dark); }
 }
 .site-nav a:hover { background: var(--surface-2); }
 
-.btn.header-cta { display: none; }
+/* header account link: a compact text link on a phone, the red pill on a wide screen */
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0.35rem 0.4rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.header-cta:hover { color: var(--primary); }
+.header-cta-account { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -1133,7 +1147,13 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
     gap: 0.25rem;
   }
   .site-nav a { padding: 0.45rem 0.7rem; font-size: 0.92rem; }
-  .btn.header-cta { display: inline-flex; }
+  .header-cta {
+    background: var(--primary);
+    color: #fff;
+    padding: 0.7rem 1.35rem;
+    font-size: 1rem;
+  }
+  .header-cta:hover { background: var(--primary-dark); color: #fff; }
   .mobile-cta { display: none; }
 }
 
@@ -1183,38 +1203,6 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 }
 .header-search input:focus { outline: 2px solid var(--primary); outline-offset: 1px; background: var(--surface); }
 
-.overflow-btn {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  border-radius: 999px;
-  width: 38px; height: 38px;
-  font-size: 18px; line-height: 1;
-  cursor: pointer;
-}
-.overflow-panel {
-  position: absolute;
-  inset-inline-end: 1rem;
-  top: calc(100% - 4px);
-  min-width: 220px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-  padding: 0.4rem;
-  display: none;
-  z-index: 50;
-}
-.overflow-panel.is-open { display: block; }
-.overflow-panel a {
-  display: block;
-  padding: 0.55rem 0.7rem;
-  border-radius: 8px;
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 500;
-}
-.overflow-panel a:hover { background: var(--surface-2); }
 
 /* Mobile drawer: slides in from the left, 75% wide, dark, 0.5s ease */
 @media (max-width: 900px) {
@@ -1301,3 +1289,93 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .drawer-signout { margin: 0; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .center { text-align: center; }
+
+/* ---------- motion ----------
+   Reveals and hovers only exist once JavaScript has added .js to <html>, so a
+   visitor with JavaScript off reads the whole page. Everything below is dropped
+   when the visitor asks for reduced motion. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+.course-card {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.course-card:hover,
+.course-card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(11, 11, 11, 0.12);
+}
+.course-card-media { overflow: hidden; }
+.course-card-media img {
+  transition: transform 0.55s ease;
+}
+.course-card:hover .course-card-media img,
+.course-card:focus-within .course-card-media img {
+  transform: scale(1.06);
+}
+
+.hero-visual img { will-change: transform; }
+
+/* drawer rows arrive in order when it opens (phone drawer only, never the desktop menu) */
+@media (max-width: 900px) {
+.site-nav.has-stagger a,
+.site-nav.has-stagger .drawer-account,
+.site-nav.has-stagger .drawer-signout {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.3s ease, transform 0.35s ease;
+}
+.site-nav.is-open.has-stagger a,
+.site-nav.is-open.has-stagger .drawer-account,
+.site-nav.is-open.has-stagger .drawer-signout {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--row-delay, 0ms);
+}
+}
+
+/* smooth anchor scrolling, for browsers that do not take it from the script */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .course-card, .course-card-media img, .hero-visual img { transition: none; }
+  .course-card:hover, .course-card:focus-within { transform: none; }
+  .course-card:hover .course-card-media img { transform: none; }
+  .site-nav.has-stagger a,
+  .site-nav.has-stagger .drawer-account,
+  .site-nav.has-stagger .drawer-signout { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- the drawer never widens the page ----------
+   The shell is exactly one viewport and clips the closed drawer, so the off-canvas
+   panel cannot create a sideways scroll area on any engine. On a wide screen the
+   shell disappears and the same <nav> is the ordinary header menu. */
+.drawer-shell { display: contents; }
+
+@media (max-width: 900px) {
+  .drawer-shell {
+    display: block;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 60;
+  }
+  .drawer-shell > .site-nav { pointer-events: auto; }
+  .drawer-shell > .drawer-scrim { pointer-events: none; }
+  .drawer-shell > .drawer-scrim.is-open { pointer-events: auto; }
+}
+
+/* long unbreakable strings (course names, emails, codes) wrap instead of pushing */
+.course-meta, .course-summary, .side-card, .review-card, .faq p, .enrol-summary { overflow-wrap: anywhere; }
+.brand-text { min-width: 0; }
+.brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-visual img { max-width: 100%; height: auto; }
