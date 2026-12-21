@@ -14,9 +14,10 @@ All photos come from Wikimedia Commons under the licence named for each file.
 | `course-marketing.webp` | [Ashs-media-suite.jpg](https://commons.wikimedia.org/wiki/File:Ashs-media-suite.jpg) | Mosborne01 (Commons) | CC BY-SA 3.0 |
 | `course-management.webp` | [A classroom in the Faculty of Architecture, FUASK.jpg](https://commons.wikimedia.org/wiki/File:A_classroom_in_the_Faculty_of_Architecture,_FUASK.jpg) | Kambai Akau (Commons) | CC BY-SA 4.0 |
 
-Attribution for the CC BY-SA files: the images were cropped to 1200×675 for this demo. They are used here for a
-private, non-published review build. If this build is ever published, keep the attribution visible (or replace
-the CC BY-SA files with CC0/own photography) — ShareAlike applies to the adapted images themselves.
+Attribution for the CC BY-SA files: the images were cropped to 1200×675 for this demo, and ShareAlike applies to
+the adapted images themselves. This build is now published as a public demo, so the attribution is kept visible
+in two places: this file, and the in-app page `/credits` (المصادر والتراخيص), which every visitor can open and
+which links the licence and the source page for each file. Do not remove either while these images are in use.
 
 ## Font
 

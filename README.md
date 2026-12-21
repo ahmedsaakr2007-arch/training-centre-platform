@@ -3,7 +3,14 @@
 منصة عربية (RTL) لإدارة مركز تدريب أو أكاديمية أو مدرب مستقل: كتالوج دورات، طلب تسجيل مع تحديد مستوى،
 ولوحة إدارة لمراجعة الطلبات وتعيين المجموعات ومشاركة الملخصات وروابط المحاضرات، مع تصدير كشف تسجيل كل دورة.
 
-**هذه نسخة مراجعة خاصة (private review build):** مش منشورة، وكل البيانات وهمية. لا تُستخدم للتسجيل الحقيقي.
+**نسخة تجريبية منشورة (public demo):** الكود على GitHub، والنسخة الشغالة على https://ahmedtraining.pythonanywhere.com
+
+كل البيانات وهمية (أدوار مش أشخاص، أرقام مش شغالة، إيميلات example.com). مفيش تسجيل حقيقي ولا دفع.
+
+**اللي اتأكد منه واللي لأ:**
+- البناء ده عدّى مراجعة خاصة (private cross-test) من فريق مستقل، وعدّى **103 حالة اختبار** محليًا (91 دالة اختبار).
+- النشر على الإنترنت **اتأكد منه الفريق اللي نشر**: زيارة كاملة للموقع كزائر، وتسجيل دخول، وتجربة الطلب من أوله لآخره. **الفريق اللي بنى المشروع ما تحقّقش من النشر على الاستضافة دي.**
+- يعني: الكود نفسه متأكد منه طرفين؛ إنه شغال على استضافة معيّنة مسؤولية اللي نشر.
 
 ---
 
@@ -215,14 +222,41 @@ scripts/           سكربت اللقطات
 - **مفيش إشعارات إيميل/SMS:** التنبيهات داخل اللوحة (زي ما البريف طلب)؛ الإرسال الحقيقي محتاج مزود.
 - **مفيش حسابات طلاب** (شرح فوق)، ومفيش شهادات، ومفيش تقارير مالية.
 - **مفيش تعدد فروع/مراكز (multi-tenant):** نسخة المركز الواحد. التعدد محتاج تعديل على مستوى البيانات.
-- **مفيش نشر (deploy):** نسخة مراجعة خاصة بس.
+- **مفيش دفع ولا تسجيل حقيقي:** النسخة المنشورة تجريبية ببيانات وهمية، ومفيش أي بوابة دفع أو ربط بمركز حقيقي.
 
 ---
 
-## 6. English summary
+## 6. المصادر والتراخيص (Credits)
+
+كل صورة وخط وأيقونة في البناء ده متسجّل في `CREDITS.md`، وظاهر للزائر في صفحة **المصادر والتراخيص** على https://ahmedtraining.pythonanywhere.com/credits
+
+| الأصل | الترخيص | النص في المستودع |
+|---|---|---|
+| 6 صور من Wikimedia Commons (خلفية الصفحة الرئيسية + 5 أغلفة دورات) | 3 صور CC0 1.0 · صورتان CC BY-SA 4.0 · صورة CC BY-SA 3.0 | `CREDITS.md` (بالمؤلف ورابط المصدر لكل صورة) |
+| خط IBM Plex Sans Arabic (Regular / Medium / SemiBold / Bold) | SIL Open Font License 1.1 | `app/static/fonts/OFL.txt` و`NOTICE.txt` |
+| الأيقونات | SVG مكتوبة داخل المشروع، بدون مكتبة خارجية | `app/static/img/favicon.svg` و`_macros.html` |
+| الصور نفسها | مرفوعة داخل المستودع، مفيش hotlink | `app/static/img/` |
+
+الصور المترخّصة CC BY-SA اتقصّت لمقاس 1200×675، وده تعديل، فالشير-ألايك بيسري على النسخة المعدّلة: الإسناد ظاهر في الصفحة وفي `CREDITS.md`، ومينفعش تتشال.
+
+## 7. بيانات الدخول
+
+مفيش أي بيانات دخول في المستودع ولا في الـ README. لتوليدها:
+
+```bash
+python -m app.seed
+```
+
+السكربت بيطبع أسماء المستخدمين وكلمات المرور في الطرفية، وبيحفظها في `instance/demo-credentials.txt` — و`instance/` مستثنى في `.gitignore`، يعني مش بيتعملها commit.
+
+## 8. English summary
 
 Arabic-first (RTL) Flask + SQLite platform for a training centre: course catalogue with modules, duration,
 fees, start dates and attendance mode; an enrolment form with a server-scored level placement and group choice;
 an admin/instructor dashboard with unreviewed-request notices, group assignment, per-course CSV export, and
 summary/lecture-link sharing for approved students. All authorisation, capacity and scoring are enforced
-server-side. Private review build with synthetic data only; nothing is published.
+server-side. Synthetic data only: no real registrations and no payments.
+
+This exact build passed a private cross-test by an independent team, and 103 local test cases pass
+(91 test functions). It is published here as a public demo at https://ahmedtraining.pythonanywhere.com
+and the deployment was verified by the team that published it, not by the team that built it.
