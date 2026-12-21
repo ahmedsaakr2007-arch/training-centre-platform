@@ -666,13 +666,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); }
 
 .table-wrap {
   max-width: 100%;
-  overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   margin-bottom: 1rem;
 }
-.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 520px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 0; }
 .data-table th, .data-table td {
   text-align: start;
   padding: 0.75rem 0.85rem;
@@ -1207,8 +1206,10 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 /* Mobile drawer: slides in from the left, 75% wide, dark, 0.5s ease */
 @media (max-width: 900px) {
   .site-nav {
-    position: fixed;
-    top: 0; bottom: 0; left: 0;
+    /* absolute inside the fixed, clipping shell: a fixed child would escape the
+       clip and put the closed drawer's 75% back into the page's scroll width */
+    position: absolute;
+    top: 0; bottom: 0; left: 0; right: auto;
     width: 75%;
     max-width: 340px;
     background: #0b0b0b;
@@ -1233,7 +1234,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
     font-size: 1.4rem; line-height: 1; padding: 0.4rem; cursor: pointer;
   }
   .drawer-scrim {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+    position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55);
     opacity: 0; pointer-events: none; transition: opacity 0.5s ease; z-index: 55;
   }
   .drawer-scrim.is-open { opacity: 1; pointer-events: auto; }

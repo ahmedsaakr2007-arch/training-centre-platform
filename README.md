@@ -260,3 +260,19 @@ server-side. Synthetic data only: no real registrations and no payments.
 This exact build passed a private cross-test by an independent team, and 111 local test cases pass
 (91 test functions). It is published here as a public demo at https://ahmedtraining.pythonanywhere.com
 and the deployment was verified by the team that published it, not by the team that built it.
+
+## قاعدة العرض (إلزامية في كل مشروع)
+
+الصفحة بتاخد عرض الشاشة اللي اتفتحت عليه بالظبط، ومفيش أي حاجة بتتحرك أفقيًا.
+ممنوع `overflow-x: auto` أو `scroll` على أي عنصر، وممنوع `overflow-x: hidden` على
+`body` كحل، وممنوع شريط أفقي (chips أو كروت أو جدول) بيسحب المحتوى برة الحد.
+أي صف أفقي بيتحوّل لشبكة بتلف على كام سطر، والجداول بتتراص فوق بعضها على الموبايل.
+
+طريقة التحقق: `document.documentElement.scrollWidth` لازم يساوي
+`document.documentElement.clientWidth` عند 320 و 360 و 390 و 412 و 430 بكسل،
+وعند تحميل الصفحة، وبعد فتح الدرج وقفله، وبعد تطبيق فلتر، وبعد النزول للفوتر،
+ومع تكبير النص 130%. وكمان `window.scrollX` لازم يفضل صفر بعد محاولة سحب أفقي.
+
+هذه القاعدة اتكتبت بعد عيب حقيقي: الدرج المغلق كان `position: fixed` جوه غلاف
+بيقص المحتوى، فالمتصفح كان بيحسب الـ 75% بتاعته جزء من عرض الصفحة بعد أول فتح.
+الحل: الدرج بقى `position: absolute` جوه الغلاف الثابت.
