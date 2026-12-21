@@ -1,17 +1,13 @@
-"""Delete everything a visitor submitted, keep the seeded demo and the admin's own records.
+"""Clear what the demo still writes: rate-limit events older than a day.
 
-A public demo accepts whatever a stranger types, so the data it collects has to be
-cleared on a schedule. This script removes only visitor submissions:
+The public enrolment form no longer stores anything a visitor types. The only row a
+submission can leave behind is the rate limiter's bucket key and timestamp, which holds
+no name, phone, email or notes, and which is only useful for the window it covers.
 
-  * requests created after the seed marker (their enrolments go with them, by cascade)
-  * rate-limit events older than a day
-
-It never touches courses, groups, modules, materials, admins, audit_log, or any request
-that existed when the demo was seeded.
-
-The seed marker is written on the first run from the oldest request in the database.
-If the marker is missing the script creates it and deletes nothing on that run, so a
-first run can never wipe the demo.
+So this script does one thing: it deletes rate_events older than 24 hours, and it reports
+how many requests the database holds so a human can see that the admin queue is only the
+seeded demo. It never deletes a request, a course, a group, a material, an admin or an
+audit row.
 
     python scripts/purge_visitor_data.py [--dry-run]
 """
@@ -58,42 +54,21 @@ def main() -> int:
         print(f"no database at {db_path}; nothing to do")
         return 0
 
-    marker_path = instance / "seed-marker.txt"
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-
-    oldest = conn.execute("SELECT MIN(created_at) AS t FROM requests").fetchone()["t"]
-    if not marker_path.exists():
-        if not oldest:
-            print("no requests and no marker; nothing to do")
-            return 0
-        marker_path.write_text(oldest + "\n", encoding="utf-8")
-        print(f"seed marker created at {oldest}; nothing deleted on this run")
-        return 0
-
-    marker = marker_path.read_text(encoding="utf-8").strip()
-    rows = conn.execute(
-        "SELECT id, reference, created_at FROM requests WHERE created_at > ? ORDER BY id",
-        (marker,)).fetchall()
     cutoff = (dt.datetime.utcnow() - dt.timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
-    rate_rows = conn.execute("SELECT COUNT(*) AS n FROM rate_events WHERE ts < strftime('%s', ?)",
-                             (cutoff,)).fetchone()["n"]
-
-    print(f"marker {marker}: {len(rows)} visitor request(s), {rate_rows} stale rate event(s)")
-    if args.dry_run:
-        for row in rows:
-            print(f"  would delete {row['reference']} ({row['created_at']})")
-        return 0
-
-    if rows:
-        conn.executemany("DELETE FROM requests WHERE id = ?", [(r["id"],) for r in rows])
-    conn.execute("DELETE FROM rate_events WHERE ts < strftime('%s', ?)", (cutoff,))
-    conn.commit()
-    print(f"deleted {len(rows)} visitor request(s) and {rate_rows} rate event(s)")
-    for row in rows:
-        print(f"  removed {row['reference']} ({row['created_at']})")
-    conn.close()
+    conn = sqlite3.connect(db_path)
+    try:
+        stale = conn.execute(
+            "SELECT COUNT(*) AS n FROM rate_events WHERE ts < strftime('%s', ?)", (cutoff,)
+        ).fetchone()[0]
+        requests_total = conn.execute("SELECT COUNT(*) FROM requests").fetchone()[0]
+        print(f"rate events older than {cutoff}: {stale}; requests in the database: {requests_total}")
+        if args.dry_run:
+            return 0
+        conn.execute("DELETE FROM rate_events WHERE ts < strftime('%s', ?)", (cutoff,))
+        conn.commit()
+        print(f"deleted {stale} rate event(s); requests untouched at {requests_total}")
+    finally:
+        conn.close()
     return 0
 
 
