@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}الشروط — مركز تدريب{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="{{ url_for('public.index') }}">الرئيسية</a><span aria-hidden="true">/</span><span>الشروط</span>
+    </nav>
+    <h1>الشروط</h1>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap narrow prose">
+    <h2>التسجيل</h2>
+    <p>الطلب اللي بتبعته بيتعرض على المركز، والمقعد بيتأكد بعد المراجعة. المقاعد محدودة وبتتقفل أول ما المجموعة تكتمل.</p>
+    <h2>الدفع</h2>
+    <p>مفيش دفع أونلاين في الموقع. الدفع بيتفق عليه مع المركز بعد تأكيد المجموعة.</p>
+    <h2>الحضور والإلغاء</h2>
+    <p>تقدر تلغي قبل بداية الدورة وتسترد اللي دفعته. بعد البداية بيتفق على الحالة مع المركز.</p>
+    <h2>الحساب</h2>
+    <p>الحساب شخصي، ومسؤوليتك تحافظ على كلمة السر. لو نسيتها، استخدم رابط الاستعادة من صفحة الدخول.</p>
+  </div>
+</section>
+{% endblock %}

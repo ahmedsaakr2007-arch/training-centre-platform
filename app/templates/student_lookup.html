@@ -17,11 +17,15 @@
       <div class="field">
         <label for="reference">رقم الطلب</label>
         <input id="reference" name="reference" type="text" maxlength="20" placeholder="MR-XXXXXX"
+               pattern="MR-[0-9A-Za-z]{6}" data-msg="رقم الطلب شكله MR- وبعده 6 حروف أو أرقام، زي MR-8K3M2Q."
+               autocapitalize="characters" spellcheck="false"
                value="{{ request.form.get('reference', '') }}" required>
       </div>
       <div class="field">
         <label for="phone">رقم الموبايل</label>
         <input id="phone" name="phone" type="tel" maxlength="20" placeholder="01xxxxxxxxx"
+               pattern="(\+20|0020|0)1[0-9]{9}" data-msg="رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01."
+               inputmode="tel"
                value="{{ request.form.get('phone', '') }}" required>
       </div>
       <button class="btn btn-primary btn-block" type="submit">اعرض حالة الطلب</button>

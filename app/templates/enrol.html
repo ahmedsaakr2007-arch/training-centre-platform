@@ -46,7 +46,8 @@
         <div class="field">
           <label for="phone">رقم الموبايل</label>
           <input id="phone" name="phone" type="tel" value="{{ form.get('phone', '') }}"
-                 maxlength="20" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+                 maxlength="20" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"
+                 pattern="01[0125][0-9]{8}" data-msg="رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015." required>
           <p class="hint">11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015.</p>
         </div>
         <div class="field">
@@ -131,7 +132,7 @@
           <input type="checkbox" name="consent" {% if request.form.get('consent') %}checked{% endif %} required>
           <span>أوافق على استخدام بياناتي لمراجعة طلب التسجيل والتواصل معايا بخصوصه.</span>
         </label>
-        {% if errors.get('consent') %}<p class="error-text">{{ errors.get('consent') }}</p>{% endif %}
+        {% if errors.get('consent') %}<p class="form-error">{{ errors.get('consent') }}</p>{% endif %}
       </fieldset>
 
       <div class="form-actions">
