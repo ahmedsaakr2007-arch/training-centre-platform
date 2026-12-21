@@ -12,6 +12,7 @@
       <a href="{{ url_for('public.course_detail', slug=course.slug) }}">{{ course.title }}</a>
     </h3>
     <p class="muted small">{{ course.summary }}</p>
+    <p class="card-instructor">مع {{ course.instructor_name }}</p>
     <ul class="meta-row">
       <li>{{ course.duration_weeks }} أسابيع</li>
       <li>{{ course.hours_total }} ساعة</li>
@@ -19,7 +20,7 @@
     </ul>
     <div class="course-card-foot">
       <span class="price">{{ course.fee_egp|money }} <small>ج.م</small></span>
-      <a class="btn btn-ghost btn-sm" href="{{ url_for('public.course_detail', slug=course.slug) }}">التفاصيل والتسجيل</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('public.course_detail', slug=course.slug) }}">احجز مكانك</a>
     </div>
   </div>
 </article>

@@ -15,6 +15,59 @@
     });
   }
 
+
+  function setupHeader() {
+    var header = document.querySelector(".site-header");
+    if (!header) return;
+    var last = window.pageYOffset;
+    var hidden = false;
+    window.addEventListener("scroll", function () {
+      var y = window.pageYOffset;
+      var goingDown = y > last && y > 120;
+      if (goingDown !== hidden) {
+        hidden = goingDown;
+        header.classList.toggle("is-hidden", hidden);
+      }
+      last = y;
+    }, { passive: true });
+  }
+
+  function setupOverflow() {
+    var button = document.querySelector("[data-overflow-toggle]");
+    var panel = document.getElementById("overflow-panel");
+    if (!button || !panel) return;
+    button.addEventListener("click", function (event) {
+      event.stopPropagation();
+      var open = panel.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function () {
+      panel.classList.remove("is-open");
+      button.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function setupDrawer() {
+    var nav = document.getElementById("site-nav");
+    var scrim = document.querySelector("[data-nav-scrim]");
+    var closers = document.querySelectorAll("[data-nav-close], [data-nav-scrim]");
+    if (!nav) return;
+    Array.prototype.forEach.call(closers, function (el) {
+      el.addEventListener("click", function () {
+        nav.classList.remove("is-open");
+        if (scrim) scrim.classList.remove("is-open");
+      });
+    });
+    var toggle = document.querySelector("[data-nav-toggle]");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        window.setTimeout(function () {
+          if (scrim) scrim.classList.toggle("is-open", nav.classList.contains("is-open"));
+        }, 0);
+      });
+    }
+  }
+
   function guardForms() {
     Array.prototype.forEach.call(document.querySelectorAll("form"), function (form) {
       form.addEventListener("submit", function () {
@@ -43,6 +96,9 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     setupNav();
+  setupHeader();
+  setupOverflow();
+  setupDrawer();
     guardForms();
     closeMenuOnResize();
   });

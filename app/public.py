@@ -57,7 +57,9 @@ def index():
         """SELECT
              (SELECT COUNT(*) FROM courses WHERE is_published = 1) AS courses,
              (SELECT COUNT(DISTINCT category) FROM courses WHERE is_published = 1) AS tracks,
-             (SELECT COUNT(*) FROM groups WHERE is_open = 1) AS groups"""
+             (SELECT COUNT(*) FROM groups WHERE is_open = 1) AS groups,
+             (SELECT COUNT(DISTINCT instructor_name) FROM courses WHERE is_published = 1) AS instructors,
+             (SELECT COALESCE(SUM(capacity), 0) FROM groups WHERE is_open = 1) AS seats"""
     )
     return render_template("home.html", courses=courses, stats=stats)
 
