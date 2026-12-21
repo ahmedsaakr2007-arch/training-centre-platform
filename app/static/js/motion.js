@@ -58,11 +58,14 @@
         if (!isFinite(final) || final <= 0) return;
         var start = null;
         var duration = 1100;
+        var shown = 0;
         function step(ts) {
           if (start === null) start = ts;
           var p = Math.min(1, (ts - start) / duration);
           var eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = String(Math.round(final * eased));
+          // only ever climbs towards the real number, never past it, never backwards
+          var next = Math.min(final, Math.round(final * eased));
+          if (next > shown) { shown = next; el.textContent = String(next); }
           if (p < 1) window.requestAnimationFrame(step);
           else el.textContent = String(final);
         }

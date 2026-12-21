@@ -55,9 +55,17 @@
 
   function guardForms() {
     Array.prototype.forEach.call(document.querySelectorAll("form"), function (form) {
-      form.addEventListener("submit", function () {
+      form.addEventListener("submit", function (event) {
         var buttons = form.querySelectorAll("button[type=submit]");
         window.setTimeout(function () {
+          // a submit stopped by our own validation never leaves the page, so the
+          // button has to stay usable: only lock it when the form really goes.
+          if (event.defaultPrevented) {
+            Array.prototype.forEach.call(buttons, function (button) {
+              button.disabled = false;
+            });
+            return;
+          }
           Array.prototype.forEach.call(buttons, function (button) {
             button.disabled = true;
           });
