@@ -47,5 +47,16 @@ Rule from the brief: find strong real examples in this vertical for layout and w
 - **Contrast in light and dark**: a `prefers-color-scheme: dark` palette, both checked in screenshots.
 - **No client-side trust**: the UI shows what the server computed (seats, level, status). No score, price,
   capacity or role is read from the DOM.
-- **Demo honesty**: a standing strip on every page says the build is a trial with fake data, and the footer says
-  the photos are openly licensed and listed in CREDITS.
+- **Honest data, quiet chrome**: no banner announces the build as a trial. The seed carries the truth instead:
+  identities are role labels, phone numbers use an unallocated prefix, emails are example.com, and every photo is
+  openly licensed and listed in CREDITS.
+
+## Before the public deploy
+
+- **Admin login lockout**: the login is rate limited per address and per username-plus-address, but there is no
+  per-account lockout with a cool-off. Add one before the site takes real traffic, and decide how the owner
+  recovers a locked account (a time-based cool-off is the simple answer).
+- **Photo swaps to confirm with the owner**: the Figma course uses sketched wireframes rather than a Figma screen,
+  and the SQL course uses SQL code rather than a table view. Both honestly show the subject; swap only on request.
+- **Review path is obscurity, not access control**: the review build is protected by an unguessable path and
+  noindex. It holds demo rows only. If real student data ever lands there, it needs real authentication.
