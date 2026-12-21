@@ -23,18 +23,12 @@
           var rect = card.getBoundingClientRect();
           var px = (event.clientX - rect.left) / rect.width;
           var py = (event.clientY - rect.top) / rect.height;
-          var tiltX = (0.5 - py) * 3.2;
-          var tiltY = (px - 0.5) * 3.2;
-          card.style.setProperty("--tilt-x", tiltX.toFixed(2) + "deg");
-          card.style.setProperty("--tilt-y", tiltY.toFixed(2) + "deg");
           card.style.setProperty("--light-x", (px * 100).toFixed(1) + "%");
           card.style.setProperty("--light-y", (py * 100).toFixed(1) + "%");
         });
       }
       card.addEventListener("pointermove", move);
       card.addEventListener("pointerleave", function () {
-        card.style.removeProperty("--tilt-x");
-        card.style.removeProperty("--tilt-y");
         card.style.removeProperty("--light-x");
         card.style.removeProperty("--light-y");
       });
