@@ -16,6 +16,7 @@ import secrets
 from datetime import datetime, timedelta
 
 from flask import (
+    current_app,
     Blueprint,
     flash,
     g,
@@ -146,6 +147,8 @@ def signup():
 def forgot():
     """Ask for a reset link. The answer is the same either way, so the page cannot be
     used to learn which addresses have an account."""
+    if not current_app.config.get("PASSWORD_RESET_ONLINE", True):
+        return render_template("account/forgot.html", sent=False, link="", email="", online=False)
     sent = False
     link = ""
     if request.method == "POST":

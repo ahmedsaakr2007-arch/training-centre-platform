@@ -51,6 +51,10 @@ def load_config() -> dict:
         "STUDENT_SESSION_TIMEOUT": int(os.environ.get("STUDENT_SESSION_MINUTES", "45")) * 60,
         # Demo build: mask phone numbers in lists and exports.
         "MASK_PHONES": _bool("MASK_PHONES", True),
+        # No mail service on the free host, so the reset link cannot be delivered.
+        # Where this is off, the sign-in page hides "forgot password" and the reset
+        # route explains that recovery is by contacting the centre.
+        "PASSWORD_RESET_ONLINE": _bool("PASSWORD_RESET_ONLINE", True),
         # Behind a reverse proxy: only then is X-Forwarded-* believed, and only
         # for the configured number of trusted hops.
         "TRUST_PROXY": _bool("TRUST_PROXY", False),

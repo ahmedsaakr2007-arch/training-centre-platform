@@ -19,8 +19,14 @@ from flask import (
 )
 
 from .db import query_all, query_one
-from .security import client_ip, rate_limit, student_session_valid
-from .services import course_capacity, groups_with_seats, reference_code
+from .security import client_ip, hash_ip, rate_limit, student_session_valid
+from .services import (
+    EnrolError,
+    course_capacity,
+    create_request,
+    groups_with_seats,
+    reference_code,
+)
 from .student_accounts import current_account
 from .validators import (
     LEVELS,
@@ -226,38 +232,45 @@ def enrol(slug):
 
         if not errors:
             account = current_account()
-            payload = {
-                "account_id": account["id"] if account else None,
-                "full_name": full_name,
-                "phone": phone,
-                "email": email,
-                "level_choice": level_choice,
-                "placement_score": score,
-                "placement_level": level,
-                "preferred_mode": preferred_mode,
-                "notes": notes,
-                "group_id": group_id,
-            }
-            # Demo build: the request is validated and scored here, then thrown away.
-            # Nothing a visitor types is written to the database, so the admin queue
-            # only ever holds the seeded demo rows. The receipt lives in this browser
-            # session for RECEIPT_TTL and disappears with it.
-            reference = reference_code()
-            session["receipt_reference"] = reference
-            session["receipt_at"] = time.time()
-            session["receipt_data"] = {
-                "reference": reference,
-                "course_title": course["title"],
-                "full_name": full_name,
-                "placement_level": level,
-                "placement_score": score,
-                "group_name": next(
-                    (g["row"]["name"] for g in capacity["groups"] if g["row"]["id"] == group_id),
-                    None,
-                ),
-                "status": "new",
-            }
-            return redirect(url_for("public.enrol_done", reference=reference))
+            try:
+                reference = create_request(
+                    course,
+                    {
+                        "group_id": group_id,
+                        "full_name": full_name,
+                        "phone": phone,
+                        "email": email,
+                        "level_choice": level_choice,
+                        "placement_score": score,
+                        "placement_level": level,
+                        "preferred_mode": preferred_mode,
+                        "notes": notes,
+                        "account_id": account["id"] if account else None,
+                    },
+                    hash_ip(client_ip()),
+                )
+            except EnrolError as exc:
+                # The seat went while the visitor was filling the form.
+                errors["group_id"] = str(exc)
+            else:
+                # A short-lived receipt for the browser that submitted it; the
+                # request itself lives in the database, so the reference can be
+                # tracked later from any device with the phone number.
+                session["receipt_reference"] = reference
+                session["receipt_at"] = time.time()
+                session["receipt_data"] = {
+                    "reference": reference,
+                    "course_title": course["title"],
+                    "full_name": full_name,
+                    "placement_level": level,
+                    "placement_score": score,
+                    "group_name": next(
+                        (g["row"]["name"] for g in capacity["groups"] if g["row"]["id"] == group_id),
+                        None,
+                    ),
+                    "status": "new",
+                }
+                return redirect(url_for("public.enrol_done", reference=reference))
 
         return (
             render_template(
