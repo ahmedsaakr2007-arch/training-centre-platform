@@ -58,11 +58,14 @@ Rule from the brief: find strong real examples in this vertical for layout and w
   recovers a locked account (a time-based cool-off is the simple answer).
 - **Photo swaps to confirm with the owner**: the Figma course uses sketched wireframes rather than a Figma screen,
   and the SQL course uses SQL code rather than a table view. Both honestly show the subject; swap only on request.
-- **A public submission is discarded on purpose**: the enrolment route validates, scores and then throws the
-  request away, so the reference on the receipt cannot be looked up afterwards. Tracking only finds the seeded demo
-  rows. Before launch the request has to be written to the database (and the admin queue has to show it), or the
-  receipt and the tracking page disagree with each other.
-- **No mailer yet**: the forgot-password flow has no mail service behind it, so the demo build shows the reset link
-  on the page itself. A public deploy needs real mail delivery and must stop printing the link.
+- **Bookings are stored, not thrown away**: the enrolment route writes the request to the database in one
+  transaction (group rules, one live request per phone per course) and hands back an unguessable reference. The
+  reference plus the phone number finds it from any device, which is what the tracking page promises. A forwarded
+  receipt link still shows only the reference and the course; the name, phone and email come from the lookup.
+- **No online password reset on the public build**: the free host has no mail service, so there is nothing to
+  deliver a reset link with. `PASSWORD_RESET_ONLINE=0` in that deployment's WSGI file turns the flow off: the
+  sign-in page says to call the centre instead, and the forgot page explains the same thing and never prints a
+  link. The review build keeps the printed link (`PASSWORD_RESET_ONLINE` defaults to on) as a demo aid only.
+  Turning it on for real needs a mail provider and a token that is never shown on screen.
 - **Review path is obscurity, not access control**: the review build is protected by an unguessable path and
   noindex. It holds demo rows only. If real student data ever lands there, it needs real authentication.
