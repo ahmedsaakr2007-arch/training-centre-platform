@@ -5,7 +5,13 @@
   <div class="wrap narrow">
     <div class="auth-card">
       <h1>استعادة كلمة السر</h1>
-      {% if sent %}
+      {% if online is defined and not online %}
+        <p class="muted">
+          استعادة كلمة السر أونلاين مش متاحة دلوقتي. كلّم المركز على 010 0000 0000
+          أو ابعت من البريد اللي سجلت بيه على info@example.com، وفريق المركز يظبطها معاك.
+        </p>
+        <p class="auth-alt"><a href="{{ url_for('account.signin') }}">رجوع لتسجيل الدخول</a></p>
+      {% elif sent %}
         <p class="muted">لو فيه حساب بالبريد ده، بعتنالك رابط لتغيير كلمة السر. الرابط صالح 45 دقيقة.</p>
         {% if link %}<p class="form-error" role="status">نسخة تجريبية بلا بريد: الرابط اهو <a href="{{ link }}">غيّر كلمة السر</a></p>{% endif %}
         <p class="auth-alt"><a href="{{ url_for('account.signin') }}">رجوع لتسجيل الدخول</a></p>
