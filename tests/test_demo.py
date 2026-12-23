@@ -56,8 +56,8 @@ def test_one_click_lands_in_the_admin_area(client, demo_dir):
     assert response.status_code == 302
     assert "/admin" in response.headers["Location"]
     page = client.get("/admin/").get_data(as_text=True)
-    assert "نسخة تجريبية" in page
-    assert "اقفل التجربة" in page
+    assert "إنهاء الجلسة" in page
+    assert "demo-bar" not in page
 
 
 def test_the_demo_has_data_on_the_first_screen(client, demo_dir):

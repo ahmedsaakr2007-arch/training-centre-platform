@@ -1557,3 +1557,6 @@ input.is-invalid { border-color: var(--danger); }
 .end-session button{background:none;border:0;padding:2px 0;color:inherit;opacity:.78;
   font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .end-session button:hover{opacity:1}
+
+.admin-session{display:flex;justify-content:flex-end;padding:0 18px 14px}
+.admin-session form{margin:0}
