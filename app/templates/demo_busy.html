@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}التجربة مشغولة — مركز تدريب{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap narrow">
+    <h1>التجربة مشغولة شوية</h1>
+    <p class="muted">في ناس كتير بتجرب النظام دلوقتي، وبنفتح عدد محدود من النسخ في نفس الوقت.</p>
+    <p class="muted">استنى دقيقة وجرب تاني، أو كلمنا ونعملك عرض مباشر.</p>
+    <p><a class="btn btn-primary" href="{{ url_for('public.index') }}">رجوع للموقع</a></p>
+  </div>
+</section>
+{% endblock %}

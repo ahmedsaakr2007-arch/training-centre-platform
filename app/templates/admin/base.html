@@ -9,6 +9,17 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="admin-body">
+{% if demo_active %}
+<div class="demo-bar" role="status">
+  <div class="wrap demo-bar-inner">
+    <p><strong>نسخة تجريبية</strong> — دي نسخة مؤقتة لوحدك. أي تعديل هنا مش بيتحفظ، ومش بيوصل لبيانات المركز الحقيقية.</p>
+    <form method="post" action="{{ url_for('demo.exit_view') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="demo-exit" type="submit">اقفل التجربة</button>
+    </form>
+  </div>
+</div>
+{% endif %}
 <div class="admin-shell">
     <aside class="admin-side" id="admin-side">
       <a class="brand brand-admin" href="{{ url_for('admin.dashboard') }}">

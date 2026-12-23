@@ -564,6 +564,9 @@ def _sniff(ext: str, data: bytes) -> bool:
 @admin_required()
 def materials(course_id: int):
     course = _course_or_403(course_id)
+    if g.get("demo") and request.method == "POST":
+        flash("رفع الملفات مقفول في النسخة التجريبية.", "warning")
+        return redirect(url_for("admin.materials", course_id=course_id))
     error = ""
     if request.method == "POST":
         action = clean_text(request.form.get("action"), 12)
@@ -631,6 +634,9 @@ def materials(course_id: int):
 @admin_required()
 def material_delete(course_id: int, material_id: int):
     course = _course_or_403(course_id)
+    if g.get("demo"):
+        flash("حذف الملفات مقفول في النسخة التجريبية.", "warning")
+        return redirect(url_for("admin.materials", course_id=course_id))
     row = query_one(
         "SELECT * FROM materials WHERE id = ? AND course_id = ?", (material_id, course_id)
     )

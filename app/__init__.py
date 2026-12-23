@@ -6,7 +6,7 @@ import re
 import pathlib
 from datetime import date, datetime
 
-from flask import Flask, g, render_template, request
+from flask import Flask, g, render_template, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import db
@@ -38,15 +38,19 @@ def create_app(overrides: dict | None = None) -> Flask:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops)
 
     db.init_app(app)
+    from . import demo
+    app.before_request(demo.load)
     init_security(app)
 
     from .admin import bp as admin_bp
+    from .demo import bp as demo_bp
     from .auth import bp as auth_bp
     from .exports import bp as export_bp
     from .public import bp as public_bp
     from .student_accounts import bp as account_bp
 
     app.register_blueprint(public_bp)
+    app.register_blueprint(demo_bp)
     app.register_blueprint(account_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
@@ -81,6 +85,10 @@ def _is_role_label(name: str | None) -> bool:
 
 def _register_context(app: Flask) -> None:
     app.jinja_env.globals["is_role_label"] = _is_role_label
+
+    @app.context_processor
+    def inject_demo():
+        return {"demo_active": bool(session.get("demo"))}
 
     @app.context_processor
     def inject_globals():

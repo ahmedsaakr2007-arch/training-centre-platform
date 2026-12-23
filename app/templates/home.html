@@ -16,7 +16,12 @@
       <div class="hero-actions">
         <a class="btn btn-primary" href="{{ url_for('public.courses') }}">استعرض الدورات المتاحة</a>
         <a class="btn btn-ghost" href="#how">إزاي التسجيل بيمشي؟</a>
+        <form method="post" action="{{ url_for('demo.start_view') }}" class="hero-demo">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-accent" type="submit">جرّب لوحة المركز من غير تسجيل</button>
+        </form>
       </div>
+      <p class="muted small">الزرار بيفتح لك نسخة من لوحة المركز بطلبات ودورات تجريبية، من غير تسجيل ولا كلمة سر.</p>
     </div>
     <div class="hero-visual">
       <img src="{{ url_for('static', filename='img/hero-training.webp') }}" alt="جلسة تدريب داخل قاعة" width="1200" height="675">

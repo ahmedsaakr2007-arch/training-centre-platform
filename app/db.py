@@ -14,9 +14,10 @@ SCHEMA_FILE = pathlib.Path(__file__).resolve().parent / "schema.sql"
 
 def get_db() -> sqlite3.Connection:
     if "db" not in g:
-        conn = sqlite3.connect(
-            current_app.config["DATABASE"], timeout=15, isolation_level=None
-        )
+        # A visitor trying the demo reads and writes their own copy of the
+        # database; the web layer sets that copy for one request.
+        path = g.get("db_path") or current_app.config["DATABASE"]
+        conn = sqlite3.connect(path, timeout=15, isolation_level=None)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute("PRAGMA busy_timeout = 5000")

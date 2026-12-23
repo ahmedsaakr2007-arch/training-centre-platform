@@ -50,6 +50,11 @@
         <button class="btn btn-primary btn-block" type="submit">دخول</button>
       </form>
 
+      <form method="post" action="{{ url_for('demo.start_view') }}" class="demo-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-ghost btn-block" type="submit">جرّب لوحة المركز من غير تسجيل</button>
+      </form>
+      <p class="muted small center">بيفتح نسخة مؤقتة لوحدك، مش بتلمس بيانات المركز الحقيقية.</p>
       <p class="muted small center">بيانات دخول الفريق بتظهر في الطرفية بعد تحميل بيانات المركز.</p>
       <p class="center"><a class="link" href="{{ url_for('public.index') }}">رجوع للموقع</a></p>
     </div>

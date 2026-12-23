@@ -427,7 +427,8 @@ def student_material(material_id):
         abort(404)
     if row["kind"] != "file":
         abort(404)
-    upload_dir = pathlib.Path(current_app.config["UPLOAD_DIR"])
+    from .demo import upload_dir as demo_upload_dir
+    upload_dir = pathlib.Path(demo_upload_dir())
     return send_from_directory(
         upload_dir, row["stored_name"], as_attachment=True, download_name=row["file_name"]
     )
