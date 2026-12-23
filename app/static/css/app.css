@@ -1550,3 +1550,10 @@ input.is-invalid { border-color: var(--danger); }
 .demo-exit:hover{background:rgba(240,207,154,.14)}
 .demo-inline{margin-top:1rem}
 .hero-demo{display:inline-flex;margin:0}
+
+/* end of a demo session, in the footer ------------------------------- */
+.footer-session{display:flex;justify-content:flex-end;padding-block:2px 0}
+.footer-session form{margin:0}
+.end-session button{background:none;border:0;padding:2px 0;color:inherit;opacity:.78;
+  font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.end-session button:hover{opacity:1}

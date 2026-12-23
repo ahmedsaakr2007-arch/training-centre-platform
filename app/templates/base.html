@@ -10,17 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-{% if demo_active %}
-<div class="demo-bar" role="status">
-  <div class="wrap demo-bar-inner">
-    <p><strong>نسخة تجريبية</strong> — دي نسخة مؤقتة لوحدك. أي تعديل هنا مش بيتحفظ، ومش بيوصل لبيانات المركز الحقيقية.</p>
-    <form method="post" action="{{ url_for('demo.exit_view') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="demo-exit" type="submit">اقفل التجربة</button>
-    </form>
-  </div>
-</div>
-{% endif %}
+
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
 
   <header class="site-header">
@@ -116,6 +106,12 @@
         <p class="muted small">الصور والخطوط بتراخيص مفتوحة — <a href="{{ url_for('public.credits') }}">المصادر والتراخيص</a>.</p>
       </div>
     </div>
+    <div class="wrap footer-session">{% if demo_active %}
+      <form class="end-session" method="post" action="{{ url_for('demo.exit_view') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">إنهاء الجلسة</button>
+      </form>
+    {% endif %}</div>
     <div class="wrap footer-bottom">
       <span>© 2026 مركز تدريب</span>
       <span>الموقع بالعربية · RTL</span>
