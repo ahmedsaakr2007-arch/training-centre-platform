@@ -130,14 +130,14 @@
         </div>
         <label class="checkbox">
           <input type="checkbox" name="consent" {% if request.form.get('consent') %}checked{% endif %} required>
-          <span>أوافق على استخدام بياناتي لمراجعة طلب التسجيل والتواصل معايا بخصوصه.</span>
+          <span>فاهم إن دي نسخة تجريبية: اللي بكتبه مش بيتحفظ ومش بيوصل لفريق المركز، ومحدش هيتواصل معايا بخصوصه.</span>
         </label>
         {% if errors.get('consent') %}<p class="form-error">{{ errors.get('consent') }}</p>{% endif %}
       </fieldset>
 
       <div class="form-actions">
         <button class="btn btn-primary btn-block" type="submit">إرسال الطلب</button>
-        <p class="hint center">اللي بتكتبه هنا <strong>مش بيتحفظ ومش بيتبعت لأي حد</strong> — الطلب بيتحسب قدامك وبيتعرض لك بس، ومش بيوصل لفريق المركز ولا بيتسجل في قاعدة البيانات.</p>
+        <p class="hint center">اللي بتكتبه هنا <strong>مش بيتحفظ ومش بيتبعت لأي حد</strong> — الطلب بيتحسب قدامك وبيتعرض لك بس، ومش بيوصل لفريق المركز ولا بيتسجل في قاعدة البيانات. متحطّش بيانات حقيقية.</p>
       </div>
     </form>
 

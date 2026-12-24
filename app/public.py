@@ -19,15 +19,12 @@ from flask import (
 )
 
 from .db import query_all, query_one
-from .security import client_ip, hash_ip, rate_limit, student_session_valid
+from .security import client_ip, rate_limit, student_session_valid
 from .services import (
-    EnrolError,
     course_capacity,
-    create_request,
     groups_with_seats,
     reference_code,
 )
-from .student_accounts import current_account
 from .validators import (
     LEVELS,
     MODES,
@@ -167,6 +164,25 @@ def course_detail(slug):
     )
 
 
+def _enrol_allowed() -> bool:
+    """Limit repeats without writing a row: the counter lives in this process only."""
+    now = time.time()
+    window = current_app.config["ENROL_RATE_WINDOW"]
+    limit = current_app.config["ENROL_RATE_LIMIT"]
+    hits = current_app.extensions.setdefault("enrol_hits", {})
+    addr = client_ip()
+    stamps = [t for t in hits.get(addr, ()) if now - t < window]
+    if len(stamps) >= limit:
+        hits[addr] = stamps
+        return False
+    stamps.append(now)
+    hits[addr] = stamps
+    if len(hits) > 1000:
+        for key in [k for k, v in hits.items() if not v or now - v[-1] > window]:
+            hits.pop(key, None)
+    return True
+
+
 @bp.route("/courses/<slug>/enrol", methods=["GET", "POST"])
 def enrol(slug):
     course = _published_course(slug)
@@ -174,12 +190,7 @@ def enrol(slug):
     form = {}
 
     if request.method == "POST":
-        ip = client_ip()
-        if not rate_limit(
-            f"enrol:{ip}",
-            current_app.config["ENROL_RATE_LIMIT"],
-            current_app.config["ENROL_RATE_WINDOW"],
-        ):
+        if not _enrol_allowed():
             flash("بعتّ طلبات كتير في وقت قصير. استنى شوية وحاول تاني.", "error")
             return redirect(url_for("public.enrol", slug=slug))
 
@@ -218,7 +229,7 @@ def enrol(slug):
                 errors["group_id"] = "المجموعة دي اكتملت أو مقفولة. اختار مجموعة تانية."
 
         if request.form.get("consent") != "on":
-            errors["consent"] = "لازم توافق على استخدام البيانات عشان نراجع طلبك."
+            errors["consent"] = "لازم تأكد إنك فاهم إن دي نسخة تجريبية ومفيش بيانات بتتحفظ."
 
         form = {
             "full_name": full_name or clean_text(request.form.get("full_name"), 80),
@@ -231,46 +242,22 @@ def enrol(slug):
         }
 
         if not errors:
-            account = current_account()
-            try:
-                reference = create_request(
-                    course,
-                    {
-                        "group_id": group_id,
-                        "full_name": full_name,
-                        "phone": phone,
-                        "email": email,
-                        "level_choice": level_choice,
-                        "placement_score": score,
-                        "placement_level": level,
-                        "preferred_mode": preferred_mode,
-                        "notes": notes,
-                        "account_id": account["id"] if account else None,
-                    },
-                    hash_ip(client_ip()),
-                )
-            except EnrolError as exc:
-                # The seat went while the visitor was filling the form.
-                errors["group_id"] = str(exc)
-            else:
-                # A short-lived receipt for the browser that submitted it; the
-                # request itself lives in the database, so the reference can be
-                # tracked later from any device with the phone number.
-                session["receipt_reference"] = reference
-                session["receipt_at"] = time.time()
-                session["receipt_data"] = {
-                    "reference": reference,
-                    "course_title": course["title"],
-                    "full_name": full_name,
-                    "placement_level": level,
-                    "placement_score": score,
-                    "group_name": next(
-                        (g["row"]["name"] for g in capacity["groups"] if g["row"]["id"] == group_id),
-                        None,
-                    ),
-                    "status": "new",
-                }
-                return redirect(url_for("public.enrol_done", reference=reference))
+            reference = reference_code()
+            session["receipt_reference"] = reference
+            session["receipt_at"] = time.time()
+            session["receipt_data"] = {
+                "reference": reference,
+                "course_title": course["title"],
+                "full_name": full_name,
+                "placement_level": level,
+                "placement_score": score,
+                "group_name": next(
+                    (g["row"]["name"] for g in capacity["groups"] if g["row"]["id"] == group_id),
+                    None,
+                ),
+                "status": "new",
+            }
+            return redirect(url_for("public.enrol_done", reference=reference))
 
         return (
             render_template(

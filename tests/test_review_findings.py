@@ -379,11 +379,11 @@ def _enrol(client, slug="fullstack-web", phone="01000000999"):
 
 
 def test_a_forwarded_receipt_link_reveals_no_personal_data(app):
-    """The request is stored now, but the receipt URL is still not a way to read it.
+    """The receipt URL is not a way to read a submission.
 
     Anyone holding the link sees the reference and the course; the name, the phone
-    and the email come only to the browser that submitted it, or through the
-    reference-plus-phone lookup.
+    and the email come only to the browser that submitted it. Nothing is stored, so
+    there is no second copy to reach.
     """
     enroller = app.test_client()
     location = _enrol(enroller)
@@ -391,15 +391,14 @@ def test_a_forwarded_receipt_link_reveals_no_personal_data(app):
     conn = _db(app)
     stored = conn.execute("SELECT * FROM requests WHERE phone = '01000000999'").fetchone()
     conn.close()
-    assert stored is not None, "a booking has to be stored to be trackable"
+    assert stored is None, "the public form must not store what a visitor types"
 
     stranger = app.test_client()  # no session, no receipt
     response = stranger.get(location)
-    assert response.status_code == 200
+    assert response.status_code == 404
     html = response.get_data(as_text=True)
     for secret in ("سلمى عبد الله", "01000000999", "student99@example.com"):
         assert secret not in html, f"receipt leaked {secret!r}"
-    assert location.rsplit("/", 1)[-1] in html
 
 
 def test_the_enrolling_session_sees_its_own_details(app):
@@ -413,7 +412,7 @@ def test_the_enrolling_session_sees_its_own_details(app):
 
 
 def test_reference_plus_phone_returns_the_details_of_a_real_booking(app):
-    """Seeded rows and a client's own booking both answer to the right phone, and only that."""
+    """Seeded rows answer to the right phone, and only that; a demo submission is not there at all."""
     conn = _db(app)
     seeded = conn.execute("SELECT reference, phone FROM requests ORDER BY id LIMIT 1").fetchone()
     conn.close()
@@ -441,8 +440,7 @@ def test_reference_plus_phone_returns_the_details_of_a_real_booking(app):
 
     token = csrf_from(demo.get("/student"))
     found = demo.post("/student", data={"reference": demo_ref, "phone": "01000000999", "csrf_token": token})
-    assert found.status_code == 302, "a real booking must be findable by its own reference and phone"
-    assert found.headers["Location"].endswith("/student/home")
+    assert found.status_code == 404, "a demo submission is not stored, so it cannot be found"
 
 
 def test_lookup_stays_rate_limited(client, app):
