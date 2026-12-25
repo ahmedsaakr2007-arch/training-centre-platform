@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ahmedsaakr2007-arch/dev-standards/.github/workflows/ci-python.yml@main
+    with:
+      profile: legacy
+      requirements: requirements.txt
+      run-tests: true
+      test-command: python -m pytest tests -q
+      run-smoke: false
+  boot:
+    uses: ahmedsaakr2007-arch/dev-standards/.github/workflows/ci-python-boot.yml@main
+    with:
+      requirements: requirements.txt
+      start: python run.py
+      path: /
+      contains: "<"
