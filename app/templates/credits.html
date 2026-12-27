@@ -21,7 +21,7 @@
     <ul class="credit-list">
       {% for photo in photos %}
         <li>
-          <img class="credit-thumb" src="{{ url_for('static', filename='img/' ~ photo.file) }}" alt="" width="160" height="90" loading="lazy">
+          <img class="credit-thumb" src="{{ url_for('static', filename='img/' ~ photo.file) }}" alt="{{ photo.title }}" width="160" height="90" loading="lazy">
           <div class="credit-body">
             <p class="credit-title">{{ photo.title }}</p>
             <p class="small muted">{{ photo.used_for }} · {{ photo.author }}</p>

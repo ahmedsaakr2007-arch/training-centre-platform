@@ -1,7 +1,7 @@
 {% macro course_card(course, capacity=None) %}
 <article class="course-card">
-  <a class="course-card-media" href="{{ url_for('public.course_detail', slug=course.slug) }}" tabindex="-1" aria-hidden="true">
-    <img src="{{ url_for('static', filename='img/' ~ course.cover_image) }}" alt="" width="1200" height="675" loading="lazy">
+  <a class="course-card-media" href="{{ url_for('public.course_detail', slug=course.slug) }}" tabindex="-1">
+    <img src="{{ url_for('static', filename='img/' ~ course.cover_image) }}" alt="{{ course.title }}" width="1200" height="675" loading="lazy">
   </a>
   <div class="course-card-body">
     <div class="card-topline">

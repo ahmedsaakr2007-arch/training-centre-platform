@@ -31,7 +31,7 @@
         </ul>
       </div>
       <figure class="course-hero-media">
-        <img src="{{ url_for('static', filename='img/' ~ course.cover_image) }}" alt="" width="1200" height="675">
+        <img src="{{ url_for('static', filename='img/' ~ course.cover_image) }}" alt="{{ course.title }}" width="1200" height="675">
       </figure>
     </div>
   </div>

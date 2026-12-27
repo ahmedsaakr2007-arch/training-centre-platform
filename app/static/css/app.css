@@ -254,7 +254,7 @@ section[id] { scroll-margin-top: 68px; }
 .brand-mark { width: 34px; height: 34px; color: var(--primary); flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name { font-weight: 700; font-size: 1rem; }
-.brand-sub { font-size: 0.72rem; color: var(--muted); }
+.brand-sub { font-size: 0.875rem; color: var(--muted); }
 
 .nav-toggle {
   display: inline-flex;
@@ -410,7 +410,7 @@ section[id] { scroll-margin-top: 68px; }
   border-radius: var(--radius-sm);
   padding: 0.75rem 0.85rem;
 }
-.stat-row dt { font-size: 0.75rem; color: var(--muted); }
+.stat-row dt { font-size: 0.875rem; color: var(--muted); }
 .stat-row dd { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
 
 .hero-visual { position: relative; }
@@ -432,7 +432,7 @@ section[id] { scroll-margin-top: 68px; }
   box-shadow: var(--shadow);
   display: grid;
 }
-.hero-badge-label { font-size: 0.72rem; color: var(--muted); }
+.hero-badge-label { font-size: 0.875rem; color: var(--muted); }
 .hero-badge-value { font-weight: 700; font-size: 0.95rem; }
 
 /* ---------- sections ---------- */
@@ -522,7 +522,7 @@ section[id] { scroll-margin-top: 68px; }
   padding-top: 0.5rem;
 }
 .price { font-weight: 700; font-size: 1.15rem; }
-.price small { font-weight: 500; font-size: 0.75rem; color: var(--muted); }
+.price small { font-weight: 500; font-size: 0.875rem; color: var(--muted); }
 .price-lg { font-size: 2rem; font-weight: 700; margin: 0.2rem 0; }
 .price-lg small { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
 
@@ -531,7 +531,7 @@ section[id] { scroll-margin-top: 68px; }
   align-items: center;
   border-radius: 999px;
   padding: 0.18rem 0.6rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   background: var(--surface-2);
   color: var(--ink);
@@ -692,7 +692,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); }
   box-shadow: var(--shadow);
 }
 .panel + .panel { margin-top: 1rem; }
-.panel-label { font-size: 0.75rem; color: var(--muted); margin: 0 0 0.25rem; }
+.panel-label { font-size: 0.875rem; color: var(--muted); margin: 0 0 0.25rem; }
 .panel-title { font-size: 1.15rem; margin: 0 0 0.75rem; }
 .panel-sticky { position: sticky; top: 5.5rem; }
 .panel-facts { display: grid; gap: 0.4rem; margin: 0.75rem 0 1rem; }
@@ -737,7 +737,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); }
 }
 .data-table thead th {
   background: var(--surface-2);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--muted);
   font-weight: 600;
   white-space: nowrap;
@@ -842,7 +842,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .choice-body { display: grid; gap: 0.15rem; }
 .choice-title { font-weight: 600; }
 .choice-meta { font-size: 0.8rem; color: var(--muted); }
-.choice-seats { font-size: 0.78rem; color: var(--teal); font-weight: 600; }
+.choice-seats { font-size: 0.875rem; color: var(--teal); font-weight: 600; }
 .choice.is-disabled { opacity: 0.55; cursor: not-allowed; background: var(--surface-2); }
 .choice.is-disabled .choice-seats { color: var(--danger); }
 
@@ -890,7 +890,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   display: inline-block;
   border-radius: 999px;
   padding: 0.15rem 0.65rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 600;
   border: 1px solid var(--line);
   background: var(--surface-2);
@@ -913,7 +913,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   background: var(--surface);
 }
 .material-kind {
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   background: var(--surface-2);
   border-radius: 6px;
   padding: 0.1rem 0.45rem;
@@ -940,7 +940,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .credit-body { min-width: 0; }
 .credit-body p { margin: 0 0 0.25rem; }
 .credit-title { font-weight: 600; font-size: 0.95rem; }
-.credit-body code { font-size: 0.78rem; background: var(--surface-2); padding: 0.05rem 0.3rem; border-radius: 4px; }
+.credit-body code { font-size: 0.875rem; background: var(--surface-2); padding: 0.05rem 0.3rem; border-radius: 4px; }
 
 /* ---------- footer ---------- */
 .site-footer {
@@ -962,7 +962,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   border-top: 1px solid var(--line);
   margin-top: 1.5rem;
   padding-top: 1rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -1014,7 +1014,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   border-radius: 999px;
   background: var(--primary);
   color: #fff;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .admin-user { margin-top: auto; border-top: 1px solid var(--line); padding-top: 0.85rem; }
@@ -1081,7 +1081,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   border-radius: var(--radius-sm);
   padding: 0.85rem 1rem;
 }
-.stat-label { margin: 0; font-size: 0.78rem; color: var(--muted); }
+.stat-label { margin: 0; font-size: 0.875rem; color: var(--muted); }
 .stat-value { margin: 0.1rem 0; font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
 
 .alert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
@@ -1102,7 +1102,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
 .activity-list li { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
 .activity-action {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   background: var(--surface-2);
   border-radius: 6px;
   padding: 0.05rem 0.4rem;
@@ -1138,7 +1138,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 999px; }
   .responsive-table td::before, .responsive-table th::before {
     content: attr(data-label);
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: 0.875rem;
     font-weight: 600;
   }
   .responsive-table td[data-label="إجراء"]::before,
@@ -1555,8 +1555,31 @@ input.is-invalid { border-color: var(--danger); }
 .footer-session{display:flex;justify-content:flex-end;padding-block:2px 0}
 .footer-session form{margin:0}
 .end-session button{background:none;border:0;padding:2px 0;color:inherit;opacity:.78;
-  font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .end-session button:hover{opacity:1}
 
 .admin-session{display:flex;justify-content:flex-end;padding:0 18px 14px}
 .admin-session form{margin:0}
+
+/* --------------------------------------------------------------------------
+   Tap targets. Every control a person presses is at least 44x44, per the
+   estate's design gates. Icon-only buttons get the width too; inline links
+   inside running text are not tap targets and are left alone.
+   -------------------------------------------------------------------------- */
+.brand,
+.header-cta,
+.section-chip,
+.btn-sm {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.search-toggle,
+.drawer-close,
+.nav-toggle {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
