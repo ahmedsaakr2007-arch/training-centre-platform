@@ -1588,7 +1588,9 @@ input.is-invalid { border-color: var(--danger); }
 /* The tap-target block above sets display on .drawer-close, which comes later in
    the file than the desktop rule that hides it, so the drawer's close button was
    showing at desktop width as a bare ×. Hide it again above the mobile breakpoint. */
-@media (min-width: 901px) {
+@media (min-width: 900px) {
   .drawer-close,
-  .drawer-scrim { display: none; }
+  .drawer-scrim,
+  .search-toggle,
+  .nav-toggle { display: none; }
 }
